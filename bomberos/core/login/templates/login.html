@@ -1,0 +1,250 @@
+{% load static %}
+{% load widget_tweaks %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>{{ title|default:"Iniciar sesión" }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="{% static 'lib/adminlte-3.0.4/plugins/font-awesome-5.11.1/css/all.min.css' %}">
+  <!-- AdminLTE (inputs/botones base) -->
+  <link rel="stylesheet" href="{% static 'lib/adminlte-3.0.4/css/adminlte.min.css' %}">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700" rel="stylesheet">
+  <!-- SweetAlert2 -->
+  <script src="{% static 'lib/sweetalert2-9.10.0/sweetalert2.all.min.js' %}"></script>
+
+  <style>
+    :root{
+      --brand-blue:#002868;
+      --brand-red:#c8102e;
+      --img-focus:18%;   /* encuadre hacia la izquierda (0% izq, 50% centro) */
+      --panel-scale:1;   /* escala del panel cuando falta altura */
+    }
+
+    /* Evitar barra vertical de más y usar el alto real del viewport */
+    html, body{
+      height:100%;
+      overflow:hidden;         /* oculta el scroll si sobran 1–2px */
+    }
+    body{
+      margin:0;
+      font-family:'Source Sans Pro', sans-serif;
+      background:#0f1b30;
+      color:#333;
+    }
+
+    /* ===== LAYOUT con GRID ===== */
+    .auth-wrap{
+      display:grid;
+      grid-template-columns:58% 42%;   /* foto 58% | panel 42%  */
+      height:100dvh;                   /* alto real del viewport */
+      width:100%;
+    }
+
+    /* LADO IZQUIERDO (imagen) */
+    .auth-left{
+      position:relative;
+      background:url("{% static 'img/Imagen1.jpg' %}") no-repeat;
+      background-size:cover;                        /* rellena su columna */
+      background-position:var(--img-focus) center;  /* mueve encuadre a la izq */
+    }
+    .auth-left::before{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px) 0 0/6px 6px,
+        linear-gradient(0deg, rgba(0,0,0,.45), rgba(0,0,0,.45));
+      pointer-events:none;
+    }
+
+    /* LADO DERECHO (formulario) */
+    .auth-right{
+      background:#0f1b30;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:clamp(24px, 4vw, 56px);
+    }
+
+    .login-panel{
+      width:min(440px, 32vw);
+      margin-left:clamp(0px, 1.5vw, 28px);   /* empuja sutilmente hacia la imagen */
+      transform:scale(var(--panel-scale));
+      transform-origin: top center;
+    }
+
+    .login-logo{ text-align:center; margin-bottom:38px; }
+    .login-logo img{
+      width:120px;                  /* un poco más chico para bajar la altura total */
+      display:inline-block;
+      background:transparent;
+      border-radius:12px;
+      padding:0;
+      box-shadow:none;
+    }
+
+    .card{
+      border-radius:24px;
+      overflow: hidden; 
+      background:#fff;
+      box-shadow:0 8px 25px rgba(0,0,0,.18);
+      color:#333; border:0;
+    }
+    .login-card-body{ padding:16px; }
+
+    .login-box-msg{
+      text-align:center;
+      font-weight:700;
+      font-size:.98rem;
+      color:var(--brand-blue);
+      margin-bottom:10px;
+    }
+
+    .input-group{ margin-bottom:.7rem; }
+    .input-group .form-control{
+      height:36px;
+      border-top-right-radius:30px !important;
+      border-bottom-right-radius:30px !important;
+      border-top-left-radius:0 !important;
+      border-bottom-left-radius:0 !important;
+    }
+    .input-group .input-group-prepend .input-group-text{
+      width:36px; display:flex; align-items:center; justify-content:center;
+      border-top-left-radius:30px !important;
+      border-bottom-left-radius:30px !important;
+      border-top-right-radius:0 !important;
+      border-bottom-right-radius:0 !important;
+      background:#f2f2f2; color:#666; border:1px solid #ced4da;
+    }
+
+    .form-check{ user-select:none; margin-bottom:.5rem !important; }
+
+    .btn-primary{
+      background:linear-gradient(135deg, var(--brand-red), #a1001e);
+      border:none; border-radius:30px; font-weight:700; padding:.56rem .9rem;
+      transition:.15s ease-in-out;
+    }
+    .btn-primary:hover{ filter:brightness(.95); }
+
+    .forgot{
+      display:block; text-align:center; margin-top:12px; color:#0d6efd; text-decoration:none;
+    }
+    .forgot:hover{ text-decoration:underline; }
+
+    .footer-note{ font-size:.85rem; text-align:center; margin-top:16px; color:#8b8b8b; }
+    .footer-note strong{ display:block; color:#333; }
+
+    /* ===== BREAKPOINTS ===== */
+    @media (max-width:1440px){
+      .auth-wrap{ grid-template-columns:55% 45%; }
+      :root{ --img-focus:22%; }
+    }
+    @media (max-width:1280px){
+      .auth-wrap{ grid-template-columns:52% 48%; }
+      :root{ --img-focus:25%; }
+      .login-panel{ margin-left:clamp(0px, 1vw, 20px); }
+    }
+
+    /* Si la altura es corta, reducimos el panel suavemente para evitar scroll */
+    @media (max-height:900px){ :root{ --panel-scale:.97; } }
+    @media (max-height:850px){ :root{ --panel-scale:.95; } }
+    @media (max-height:800px){ :root{ --panel-scale:.92; } }
+
+    /* Vista móvil: apilar, sin overflow oculto */
+    @media (max-width:900px){
+      html, body{ overflow:auto; }               /* en móvil permite scroll normal */
+      .auth-wrap{ grid-template-columns:1fr; height:auto; min-height:100dvh; }
+      .auth-left{ height:44vh; background-position:center; }
+      .auth-right{ min-height:56vh; }
+      .login-panel{ margin-left:0; width:min(460px, 92vw); transform:none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="auth-wrap">
+    <!-- LADO IMAGEN -->
+    <div class="auth-left"></div>
+
+    <!-- LADO FORMULARIO -->
+    <div class="auth-right">
+      <div class="login-panel">
+        <div class="login-logo">
+          <img src="{% static 'img/logo.png' %}" alt="Logo Bomberos">
+        </div>
+
+        <div class="card">
+          <div class="card-body login-card-body">
+            <p class="login-box-msg">Inicie sesión con sus credenciales</p>
+
+            <form action="." method="post" autocomplete="off">
+              <input type="hidden" name="next" value="{{ next }}">
+              {% csrf_token %}
+
+              <!-- Usuario -->
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text"><i class="fas fa-user"></i></span>
+                </div>
+                {{ form.username|add_class:'form-control'|attr:'placeholder:Usuario' }}
+              </div>
+
+              <!-- Contraseña -->
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                </div>
+                {{ form.password|add_class:'form-control'|attr:'placeholder:Contraseña' }}
+              </div>
+
+              <!-- Recordar sesión -->
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="remember" name="remember">
+                <label class="form-check-label" for="remember">No cerrar sesión</label>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-sign-in-alt"></i> Iniciar sesión
+              </button>
+
+              <div class="text-center mt-3">
+    <a href="{% url 'password_reset' %}" class="text-primary">
+        ¿Olvidaste tu contraseña?
+    </a>
+</div>
+
+            <div class="footer-note">
+              <strong>Creado por estudiantes de la</strong>
+              <strong>Universidad Católica del Norte</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="{% static 'lib/adminlte-3.0.4/plugins/jquery/jquery.min.js' %}"></script>
+  <script src="{% static 'lib/adminlte-3.0.4/plugins/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'lib/adminlte-3.0.4/js/adminlte.min.js' %}"></script>
+
+  <script>
+    {% if form.errors %}
+      let errors = '';
+      {% for field in form %}
+        {% for error in field.errors %}
+          errors += '{{ error|escapejs }}\n';
+        {% endfor %}
+      {% endfor %}
+      {% for error in form.non_field_errors %}
+        errors += '{{ error|escapejs }}\n';
+      {% endfor %}
+      Swal.fire({ icon:'error', title:'Oops...', text: errors });
+    {% endif %}
+  </script>
+</body>
+</html>

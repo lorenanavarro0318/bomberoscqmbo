@@ -1,0 +1,267 @@
+{% extends 'home.html' %}
+
+{% block body %}
+<body class="hold-transition sidebar-mini layout-fixed"></body>
+<div class="wrapper">
+  {% include 'vtc/header.html' %}
+  {% include 'vtc/sidebar.html' %}
+
+  <!-- ===== CSS: igualar altura de info-boxes ===== -->
+  <style>
+    .equal-row > [class*="col-"] { display: flex; }
+    .equal-row .info-box { flex: 1 1 auto; }
+    .info-box .info-box-number { line-height: 1; }
+    .info-box .info-box-text { line-height: 1.2; }
+    /* .equal-row .info-box { min-height: 96px; } */
+  </style>
+
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col-sm-6"></div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+              <li class="breadcrumb-item"><a href="{% url 'erp:dashboard' %}">Inicio</a></li>
+              <li class="breadcrumb-item"><a href="{{ list_url }}">{{ entity }}</a></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="container-fluid">
+
+        {% block content %}
+
+        <!-- ===================== INFO BOXES ===================== -->
+        <div class="row equal-row">
+          <!-- Informes de Servicios -->
+          <div class="col-12 col-sm-6 col-md-3">
+            <div class="info-box mb-3">
+              <span class="info-box-icon bg-danger elevation-1">
+                <i class="fas fa-fire"></i>
+              </span>
+              <div class="info-box-content">
+                <span class="info-box-text">Informes de Servicios</span>
+                <span class="info-box-number"><span class="h5 m-0">{{ cant_incendios }}</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Informes de Servicios de Rescates -->
+          <div class="col-12 col-sm-6 col-md-3">
+            <div class="info-box mb-3">
+              <span class="info-box-icon bg-info elevation-1">
+                <i class="fas fa-ambulance"></i>
+              </span>
+              <div class="info-box-content">
+                <span class="info-box-text">Informes de Servicios de Rescate</span>
+                <span class="info-box-number"><span class="h5 m-0">{{ cant_rescates }}</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Informes en Borrador -->
+          <div class="col-12 col-sm-6 col-md-3">
+            <div class="info-box mb-3">
+              <span class="info-box-icon bg-warning elevation-1">
+                <i class="fas fa-hourglass-half"></i>
+              </span>
+              <div class="info-box-content">
+                <span class="info-box-text">Informes en Borrador</span>
+                <span class="info-box-number"><span class="h5 m-0">{{ pendientes_informe_servicio }}</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Duración Promedio del Acto -->
+          <div class="col-12 col-sm-6 col-md-3">
+            <div class="info-box mb-3">
+              <span class="info-box-icon bg-secondary elevation-1">
+                <i class="fas fa-hourglass-end"></i>
+              </span>
+              <div class="info-box-content">
+                <span class="info-box-text">Duración Promedio del Acto</span>
+                <span class="info-box-number"><span class="h5 m-0">{{ avg_duracion_63_610 }}</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================== KPI D.I.I. ===================== -->
+        <div class="row">
+          <div class="col-12">
+            <div class="card card-outline card-success">
+              <div class="card-header bg-success text-white">
+                <h3 class="card-title"><i class="fas fa-search"></i> Actos con Detalle de Investigación (D.I.I.)</h3>
+              </div>
+              <div class="card-body">
+                <div class="row text-center">
+                  <div class="col-md-4">
+                    <h5><strong>Total de Informes con D.I.I.</strong></h5>
+                    <h3 class="text-success">{{ total_det_general }}</h3>
+                  </div>
+                  <div class="col-md-4">
+                    <h5><strong>Informes de Servicios con D.I.I.</strong></h5>
+                    <h3 class="text-danger">{{ total_det_incendio }}</h3>
+                  </div>
+                  <div class="col-md-4">
+                    <h5><strong>Informes de Servicios de Rescate con D.I.I.</strong></h5>
+                    <h3 class="text-primary">{{ total_det_rescate }}</h3>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================== GRÁFICOS ===================== -->
+        <div class="row">
+          <!-- Line: Informes por Mes -->
+          <div class="col-12 col-lg-6">
+            <div class="card card-outline card-primary h-100">
+              <div class="card-header bg-primary text-white">
+                <h3 class="card-title"><i class="fas fa-chart-line"></i> Informes Realizados por Mes</h3>
+              </div>
+              <div class="card-body">
+                <div class="position-relative" style="height: 340px;">
+                  <canvas id="graficoInformes"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barras: Clave de Actos -->
+          <div class="col-12 col-lg-6 mt-3 mt-lg-0">
+            <div class="card card-outline card-warning h-100">
+              <div class="card-header bg-warning text-dark">
+                <h3 class="card-title"><i class="fas fa-chart-bar"></i> Clave de Actos</h3>
+              </div>
+              <div class="card-body">
+                <div class="position-relative" style="height: 340px;">
+                  <canvas id="chartActosBar"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {% endblock %}  
+
+      </div>
+    </div>
+  </div>
+
+  {% include 'footer.html' %}
+</div>
+
+<!-- (Opcional) Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{% block javascript %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  /* ====== LINE: Informes por Mes ====== */
+  const ctxLine = document.getElementById("graficoInformes").getContext("2d");
+  const meses = JSON.parse('{{ meses|safe }}');
+  const dataIncendios = JSON.parse('{{ data_incendios|safe }}');
+  const dataRescates = JSON.parse('{{ data_rescates|safe }}');
+
+  new Chart(ctxLine, {
+    type: 'line',
+    data: {
+      labels: meses,
+      datasets: [
+        {
+          label: 'Informes de Servicios',
+          data: dataIncendios,
+          borderColor: 'rgba(255, 99, 132, 1)',
+          backgroundColor: 'rgba(255, 99, 132, 0.2)',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.3
+        },
+        {
+          label: 'Informes de Servicios de Rescate',
+          data: dataRescates,
+          borderColor: 'rgba(54, 162, 235, 1)',
+          backgroundColor: 'rgba(54, 162, 235, 0.2)',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.3
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'top' },
+        title: { display: true, text: 'Cantidad de Informes por Mes' }
+      },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+
+  /* ====== BARRAS: Clave de Actos ====== */
+  const ctxBar = document.getElementById("chartActosBar").getContext("2d");
+  const actosLabels = JSON.parse('{{ acto_labels|safe }}');
+  const actosData   = JSON.parse('{{ acto_counts|safe }}');
+
+  new Chart(ctxBar, {
+    type: 'bar',
+    data: {
+      labels: actosLabels,
+      datasets: [
+        {
+          label: 'Cantidad de Actos',
+          data: actosData,
+          borderColor: 'rgba(255, 159, 64, 1)',
+          backgroundColor: 'rgba(255, 159, 64, 0.25)',
+          borderWidth: 2
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'top' },
+        title: { display: true, text: 'Cantidad de Informes por Clave de Acto' },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const val = (ctx.parsed && (ctx.parsed.y ?? ctx.parsed)) || 0;
+              return ` ${val} actos`;
+            }
+          }
+        }
+      },
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0 } },
+        x: {
+          ticks: { maxRotation: 45, minRotation: 0, autoSkip: true, autoSkipPadding: 8 }
+        }
+      }
+    }
+  });
+});
+</script>
+{% endblock %}
+
+<!-- Mensajes -->
+<script>
+{% if messages %}
+  var html = '<p>';
+  {% for message in messages %} html += '{{ message }}<br>'; {% endfor %}
+  html += '</p>';
+  Swal.fire({ title: 'Error!', html: html, icon: 'error' });
+{% endif %}
+</script>
+{% endblock %}

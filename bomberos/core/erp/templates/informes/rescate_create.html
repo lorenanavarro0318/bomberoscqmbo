@@ -1,0 +1,869 @@
+{% extends 'layout.html' %}
+{% load widget_tweaks %}
+
+{% block content %}
+<form method="post" action="." enctype="multipart/form-data" id="rescate-form">
+  <div class="card card-primary shadow-sm">
+    <!-- Encabezado principal: AZUL -->
+    <div class="card-header"
+         style="background:#1C5CD4; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem;">
+      <h3 class="card-title">
+        {% if action == 'add' %}
+          <i class="fas fa-plus"></i> Crear Informe de Rescate
+        {% else %}
+          <i class="fas fa-edit"></i> Editar Informe de Rescate
+        {% endif %}
+      </h3>
+    </div>
+
+    <div class="card-body">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="{{ action }}">
+
+      {% if form.errors or servicio_form.errors or veh_formset.errors %}
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <h5><i class="icon fas fa-ban"></i> Errores encontrados</h5>
+        <ul class="mb-0">
+          {% for field in servicio_form %}
+            {% for error in field.errors %}
+              <li>{{ field.label }}: {{ error }}</li>
+            {% endfor %}
+          {% endfor %}
+          {% for field in form %}
+            {% for error in field.errors %}
+              <li>{{ field.label }}: {{ error }}</li>
+            {% endfor %}
+          {% endfor %}
+          {% for veh in veh_formset.forms %}
+            {% for field in veh.visible_fields %}
+              {% for error in field.errors %}
+                <li>{{ field.label }}: {{ error }}</li>
+              {% endfor %}
+            {% endfor %}
+          {% endfor %}
+        </ul>
+        <button type="button" class="close" data-dismiss="alert">×</button>
+      </div>
+      {% endif %}
+
+      <!-- ====== Datos Generales (PLOMO) & Específicos (PLOMO) ====== -->
+      <div class="row">
+        <!-- Datos Generales: PLOMO -->
+        <div class="col-md-6">
+          <div class="card card-secondary">
+            <div class="card-header">
+              <h3 class="card-title mb-0">Datos Generales</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  {{ servicio_form.acto.label_tag }}
+                  {{ servicio_form.acto|add_class:"form-control" }}
+                </div>
+                <div class="col-md-4 mb-3">
+                  {{ servicio_form.correlativo.label_tag }}
+                  {{ servicio_form.correlativo|add_class:"form-control" }}
+                </div>
+                <div class="col-md-4 mb-3">
+                  {{ servicio_form.fecha_creacion.label_tag }}
+                  {{ servicio_form.fecha_creacion }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  {{ servicio_form.direccion.label_tag }}
+                  {{ servicio_form.direccion|add_class:"form-control" }}
+                </div>
+                <div class="col-md-3 mb-3">
+                  {{ servicio_form.numero.label_tag }}
+                  {{ servicio_form.numero|add_class:"form-control" }}
+                </div>
+                <div class="col-md-3 mb-3">
+                  {{ servicio_form.esquina.label_tag }}
+                  {{ servicio_form.esquina|add_class:"form-control" }}
+                </div>
+
+                <div class="col-md-4 mb-3">
+                  {{ servicio_form.poblacion.label_tag }}
+                  {{ servicio_form.poblacion|add_class:"form-control" }}
+                </div>
+                <div class="col-md-4 mb-3">
+                  {{ servicio_form.block.label_tag }}
+                  {{ servicio_form.block|add_class:"form-control" }}
+                </div>
+                <div class="col-md-4 mb-3">
+                  {{ servicio_form.depto.label_tag }}
+                  {{ servicio_form.depto|add_class:"form-control" }}
+                </div>
+                <div class="col-md-6 mb-3">
+                  {{ servicio_form.sector.label_tag }}
+                  {{ servicio_form.sector|add_class:"form-control" }}
+                </div>
+                <div class="col-md-6 mb-3">
+                  {{ servicio_form.comuna.label_tag }}
+                  {{ servicio_form.comuna|add_class:"form-control" }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Específicos Rescate: PLOMO -->
+        <div class="col-md-6">
+          <div class="card card-secondary">
+            <div class="card-header">
+              <h3 class="card-title mb-0">Datos Específicos Rescate</h3>
+            </div>
+            <div class="card-body">
+              {{ form.as_p }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== Características del Lugar (AZUL) ====== -->
+      <div class="card card-info mt-3">
+        <div class="card-header"
+             style="background:#1C5CD4; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem;">
+          <h3 class="card-title mb-0">Características del Lugar</h3>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-3">
+              <div class="form-check mb-2">
+                {{ servicio_form.lugar_casa }}
+                <label class="form-check-label" for="{{ servicio_form.lugar_casa.id_for_label }}">{{ servicio_form.lugar_casa.label }}</label>
+              </div>
+              <div class="form-check mb-2">
+                {{ servicio_form.lugar_negocio }}
+                <label class="form-check-label" for="{{ servicio_form.lugar_negocio.id_for_label }}">{{ servicio_form.lugar_negocio.label }}</label>
+              </div>
+              <div class="form-check mb-2">
+                {{ servicio_form.lugar_edifpubl }}
+                <label class="form-check-label" for="{{ servicio_form.lugar_edifpubl.id_for_label }}">{{ servicio_form.lugar_edifpubl.label }}</label>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-check mb-2">
+                {{ servicio_form.lugar_industria }}
+                <label class="form-check-label" for="{{ servicio_form.lugar_industria.id_for_label }}">{{ servicio_form.lugar_industria.label }}</label>
+              </div>
+              <div class="form-check mb-2">
+                {{ servicio_form.lugar_sitio_eriazo }}
+                <label class="form-check-label" for="{{ servicio_form.lugar_sitio_eriazo.id_for_label }}">{{ servicio_form.lugar_sitio_eriazo.label }}</label>
+              </div>
+              <div class="form-check mb-2">
+                  {{ servicio_form.lugar_depart }} <label class="form-check-label" for="{{ servicio_form.lugar_depart.id_for_label }}">{{ servicio_form.lugar_depart.label }}</label>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-check mb-2">
+                {{ servicio_form.lugar_est_educac }}
+                <label class="form-check-label" for="{{ servicio_form.lugar_est_educac.id_for_label }}">{{ servicio_form.lugar_est_educac.label }}</label>
+              </div>
+              <div class="form-check mb-2">
+                {{ servicio_form.lugar_via_publica }}
+                <label class="form-check-label" for="{{ servicio_form.lugar_via_publica.id_for_label }}">{{ servicio_form.lugar_via_publica.label }}</label>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label for="{{ servicio_form.lugar_otros.id_for_label }}">{{ servicio_form.lugar_otros.label }}</label>
+              {{ servicio_form.lugar_otros|add_class:'form-control' }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== Vehículos Involucrados (PLOMO) + botón AZUL ====== -->
+      <div class="card card-secondary mt-3">
+        <div class="card-header d-flex align-items-center" style="padding-left:1.25rem; padding-right:calc(1.25rem + 1rem);">
+          <h3 class="card-title mb-0">Vehículos Involucrados</h3>
+          <button type="button"
+                  class="btn btn-sm text-white ml-auto"
+                  id="add-veh"
+                  data-prefix="{{ veh_formset.prefix }}"
+                  style="background:#1C5CD4; border-color:#1C5CD4;">
+            Agregar
+          </button>
+        </div>
+        <div class="card-body">
+          {{ veh_formset.management_form }}
+          {% if veh_formset.non_form_errors %}<div class="alert alert-danger">{{ veh_formset.non_form_errors }}</div>{% endif %}
+          <div id="{{ veh_formset.prefix }}-formset">
+            {% for f in veh_formset.forms %}
+            <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+              {{ f.id }}
+              <div class="row">
+                <div class="col-md-2 mb-2">{{ f.placa_patente.label_tag }} {{ f.placa_patente|add_class:'form-control' }}</div>
+                <div class="col-md-2 mb-2">{{ f.marca.label_tag }} {{ f.marca|add_class:'form-control' }}</div>
+                <div class="col-md-2 mb-2">{{ f.modelo.label_tag }} {{ f.modelo|add_class:'form-control' }}</div>
+                <div class="col-md-2 mb-2">{{ f.cantidad_ocupantes.label_tag }} {{ f.cantidad_ocupantes|add_class:'form-control' }}</div>
+                <div class="col-md-2 mb-2">{{ f.dano.label_tag }} {{ f.dano|add_class:'form-control' }}</div>
+                <div class="col-md-2 mb-2">{{ f.inc_origen.label_tag }} {{ f.inc_origen|add_class:'form-control' }}</div>
+              </div>
+              <div class="text-right mt-2">
+                {% if f.instance.pk %} {{ f.DELETE }} <label>Eliminar</label> {% endif %}
+                <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== Conductores (AZUL) + botón PLOMO ====== -->
+      <div class="card card-info mt-3">
+        <div class="card-header d-flex align-items-center"
+             style="background:#1C5CD4; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem; padding-left:1.25rem; padding-right:calc(1.25rem + 1rem);">
+          <h3 class="card-title mb-0">Conductores</h3>
+          <button type="button" class="btn btn-sm btn-secondary ml-auto" id="add-cond" data-prefix="{{ cond_formset.prefix }}">Agregar</button>
+        </div>
+        <div class="card-body">
+          {{ cond_formset.management_form }}
+          {% if cond_formset.non_form_errors %}<div class="alert alert-danger">{{ cond_formset.non_form_errors }}</div>{% endif %}
+          <div id="{{ cond_formset.prefix }}-formset">
+            {% for f in cond_formset.forms %}
+            <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+              {{ f.id }}
+              <div class="row">
+                <div class="col-md-6 mb-2">{{ f.nombre.label_tag }} {{ f.nombre|add_class:'form-control' }}</div>
+                <div class="col-md-6 mb-2">{{ f.rut.label_tag }} {{ f.rut|add_class:'form-control' }}</div>
+              </div>
+              <div class="text-right mt-2">
+                {% if f.instance.pk %} {{ f.DELETE }} <label>Eliminar</label> {% endif %}
+                <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== Materiales Peligrosos (PLOMO) + botón AZUL ====== -->
+      <div class="card card-secondary mt-3">
+        <div class="card-header d-flex align-items-center" style="padding-left:1.25rem; padding-right:calc(1.25rem + 1rem);">
+          <h3 class="card-title mb-0">Materiales Peligrosos</h3>
+          <button type="button"
+                  class="btn btn-sm text-white ml-auto"
+                  id="add-mat"
+                  data-prefix="{{ mat_formset.prefix }}"
+                  style="background:#1C5CD4; border-color:#1C5CD4;">
+            Agregar
+          </button>
+        </div>
+        <div class="card-body">
+          {{ mat_formset.management_form }}
+          {% if mat_formset.non_form_errors %}<div class="alert alert-danger">{{ mat_formset.non_form_errors }}</div>{% endif %}
+          <div id="{{ mat_formset.prefix }}-formset">
+            {% for f in mat_formset.forms %}
+            <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+              {{ f.id }}
+              <div class="row">
+                <div class="col-md-3 mb-2">{{ f.tipo.label_tag }} {{ f.tipo|add_class:'form-control' }}</div>
+                <div class="col-md-3 mb-2">{{ f.nombre.label_tag }} {{ f.nombre|add_class:'form-control' }}</div>
+                <div class="col-md-3 mb-2">{{ f.compania_distribuidora.label_tag }} {{ f.compania_distribuidora|add_class:'form-control' }}</div>
+                <div class="col-md-3 mb-2">{{ f.cantidad.label_tag }} {{ f.cantidad|add_class:'form-control' }}</div>
+              </div>
+              <div class="text-right mt-2">
+                {% if f.instance.pk %} {{ f.DELETE }} <label>Eliminar</label> {% endif %}
+                <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== Lesionados (AZUL) + botón PLOMO ====== -->
+      <div class="card card-info mt-3">
+        <div class="card-header d-flex align-items-center"
+             style="background:#1C5CD4; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem; padding-left:1.25rem; padding-right:calc(1.25rem + 1rem);">
+          <h3 class="card-title mb-0">Lesionados</h3>
+          <button type="button" class="btn btn-sm btn-secondary ml-auto" id="add-les" data-prefix="{{ les_formset.prefix }}">Agregar</button>
+        </div>
+        <div class="card-body">
+          {{ les_formset.management_form }}
+          {% if les_formset.non_form_errors %}<div class="alert alert-danger">{{ les_formset.non_form_errors }}</div>{% endif %}
+          <div id="{{ les_formset.prefix }}-formset">
+            {% for f in les_formset.forms %}
+            <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+              {{ f.id }}
+              <div class="row">
+                <div class="col-md-2 mb-2">{{ f.nombre.label_tag }} {{ f.nombre|add_class:'form-control' }}</div>
+                <div class="col-md-2 mb-2">{{ f.run.label_tag }} {{ f.run|add_class:'form-control' }}</div>
+                <div class="col-md-2 mb-2">{{ f.sexo.label_tag }} {{ f.sexo|add_class:'form-control' }}</div>
+                <div class="col-md-2 mb-2">{{ f.edad.label_tag }} {{ f.edad|add_class:'form-control' }}</div>
+                <div class="col-md-2 mb-2">{{ f.vehiculo.label_tag }} {{ f.vehiculo|add_class:'form-control' }}</div>
+                <div class="col-md-2 mb-2">{{ f.fallecido.label_tag }} {{ f.fallecido|add_class:'form-control' }}</div>
+              </div>
+              <div class="text-right mt-2">
+                {% if f.instance.pk %} {{ f.DELETE }} <label>Eliminar</label> {% endif %}
+                <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== Seguro (PLOMO) + botón AZUL ====== -->
+      <div class="card card-secondary mt-3">
+        <div class="card-header d-flex align-items-center" style="padding-left:1.25rem; padding-right:calc(1.25rem + 1rem);">
+          <h3 class="card-title mb-0">Seguro</h3>
+          <button type="button"
+                  class="btn btn-sm text-white ml-auto"
+                  id="add-seg"
+                  data-prefix="{{ seg_formset.prefix }}"
+                  style="background:#1C5CD4; border-color:#1C5CD4;">
+            Agregar
+          </button>
+        </div>
+        <div class="card-body">
+          {{ seg_formset.management_form }}
+          {% if seg_formset.non_form_errors %}<div class="alert alert-danger">{{ seg_formset.non_form_errors }}</div>{% endif %}
+          <div id="{{ seg_formset.prefix }}-formset">
+            {% for f in seg_formset.forms %}
+            <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+              {{ f.id }}
+              <div class="row">
+                <div class="col-md-6 mb-2">{{ f.compania.label_tag }} {{ f.compania|add_class:'form-control' }}</div>
+                <div class="col-md-6 mb-2">{{ f.especies_aseguradas.label_tag }} {{ f.especies_aseguradas|add_class:'form-control' }}</div>
+              </div>
+              <div class="text-right mt-2">
+                {% if f.instance.pk %} {{ f.DELETE }} <label>Eliminar</label> {% endif %}
+                <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== Asistencia (AZUL) + botón PLOMO ====== -->
+      <div class="card card-info mt-3">
+        <div class="card-header d-flex align-items-center"
+             style="background:#1C5CD4; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem; padding-left:1.25rem; padding-right:calc(1.25rem + 1rem);">
+          <h3 class="card-title mb-0">Asistencia</h3>
+          <button type="button" class="btn btn-sm btn-secondary ml-auto" id="add-asis" data-prefix="{{ asis_formset.prefix }}">Agregar</button>
+        </div>
+        <div class="card-body">
+          {{ asis_formset.management_form }}
+          {% if asis_formset.non_form_errors %}<div class="alert alert-danger">{{ asis_formset.non_form_errors }}</div>{% endif %}
+          <div id="{{ asis_formset.prefix }}-formset">
+            {% for f in asis_formset.forms %}
+            <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+              {{ f.id }}
+              <div class="row">
+                <div class="col-md-2 mb-2">{{ f.compania.label_tag }} {{ f.compania|add_class:'form-control' }}</div>
+                <div class="col-md-2 mb-2">{{ f.unidad.label_tag }} {{ f.unidad|add_class:'form-control' }}</div>
+                <div class="col-md-2 mb-2">{{ f.hr63.label_tag }} {{ f.hr63|add_class:'form-control' }}</div>
+                <div class="col-md-2 mb-2">{{ f.hr69.label_tag }} {{ f.hr69|add_class:'form-control' }}</div>
+                <div class="col-md-2 mb-2">{{ f.hr610.label_tag }} {{ f.hr610|add_class:'form-control' }}</div>
+              </div>
+              <div class="text-right mt-2">
+                {% if f.instance.pk %} {{ f.DELETE }} <label>Eliminar</label> {% endif %}
+                <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== D.I.I. (DORADO) ====== -->
+      <div class="card card-warning mt-3">
+        <div class="card-header"
+             style="background:#a58312; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem;">
+          <h3 class="card-title mb-0">USO EXCLUSIVO DEL DET (D.I.I.)</h3>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6 mb-2">
+              <label for="{{ det_form.investigado_por.id_for_label }}">Investigado por:</label>
+              {{ det_form.investigado_por|add_class:'form-control' }}
+            </div>
+            <div class="col-md-3 mb-2">
+              <label for="{{ det_form.fecha.id_for_label }}">Fecha:</label>
+              {{ det_form.fecha|add_class:'form-control' }}
+            </div>
+            <div class="col-md-3 mb-2">
+              <label for="{{ det_form.hora_llegada_primer_carro.id_for_label }}">Hora llegada primer carro:</label>
+              {{ det_form.hora_llegada_primer_carro|add_class:'form-control' }}
+            </div>
+          </div>
+
+          <div class="row mt-2">
+            <div class="col-md-3 mb-2">
+              <label for="{{ det_form.hora_inicio.id_for_label }}">Hora Inicio:</label>
+              {{ det_form.hora_inicio|add_class:'form-control' }}
+            </div>
+            <div class="col-md-3 mb-2">
+              <label for="{{ det_form.hora_final.id_for_label }}">Hora Final:</label>
+              {{ det_form.hora_final|add_class:'form-control' }}
+            </div>
+            <div class="col-md-6 mb-2">
+              <label for="{{ det_form.a_cargo_de.id_for_label }}">A Cargo De:</label>
+              {{ det_form.a_cargo_de|add_class:'form-control' }}
+            </div>
+          </div>
+
+          <hr>
+
+          <div class="row mt-2">
+            <div class="col-md-6 mb-2">
+              <label for="{{ det_form.causa_vehiculo_1.id_for_label }}">Causa Vehículo N°1:</label>
+              {{ det_form.causa_vehiculo_1|add_class:'form-control' }}
+            </div>
+            <div class="col-md-6 mb-2">
+              <label for="{{ det_form.causa_vehiculo_2.id_for_label }}">Causa Vehículo N°2:</label>
+              {{ det_form.causa_vehiculo_2|add_class:'form-control' }}
+            </div>
+          </div>
+
+          <hr>
+
+          <h5>Material de apoyo a la investigación</h5>
+          <div class="form-check">{{ det_form.fotografias }} <label class="form-check-label">Fotografías</label></div>
+          <div class="form-check">{{ det_form.muestras }} <label class="form-check-label">Muestras</label></div>
+          <div class="form-check">{{ det_form.videos }} <label class="form-check-label">Video(s)</label></div>
+          <div class="form-check">{{ det_form.otros }} <label class="form-check-label">Otros</label></div>
+
+          <div class="mt-2">
+            <label for="{{ det_form.especificar.id_for_label }}">Especificar:</label>
+            {{ det_form.especificar|add_class:'form-control' }}
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== Concurrencia (PLOMO) + botón AZUL ====== -->
+      <div class="card card-secondary mt-3">
+        <div class="card-header d-flex align-items-center" style="padding-left:1.25rem; padding-right:calc(1.25rem + 1rem);">
+          <h3 class="card-title mb-0">Concurrieron</h3>
+          <button type="button"
+                  class="btn btn-sm text-white ml-auto"
+                  id="add-con"
+                  data-prefix="{{ con_formset.prefix }}"
+                  style="background:#1C5CD4; border-color:#1C5CD4;">
+            Agregar
+          </button>
+        </div>
+        <div class="card-body">
+          {{ con_formset.management_form }}
+          {% if con_formset.non_form_errors %}<div class="alert alert-danger">{{ con_formset.non_form_errors }}</div>{% endif %}
+          <div id="{{ con_formset.prefix }}-formset">
+            {% for f in con_formset.forms %}
+            <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+              {{ f.id }}
+              <div class="row">
+                <div class="col-md-3 mb-2">{{ f.tipo.label_tag }} {{ f.tipo|add_class:'form-control' }}</div>
+                <div class="col-md-3 mb-2">{{ f.procedencia.label_tag }} {{ f.procedencia|add_class:'form-control' }}</div>
+                <div class="col-md-3 mb-2">{{ f.num_moviles.label_tag }} {{ f.num_moviles|add_class:'form-control' }}</div>
+                <div class="col-md-3 mb-2">{{ f.a_cargo.label_tag }} {{ f.a_cargo|add_class:'form-control' }}</div>
+              </div>
+              <div class="text-right mt-2">
+                {% if f.instance.pk %} {{ f.DELETE }} <label>Eliminar</label> {% endif %}
+                <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== Oficial/Voluntario a Cargo (AZUL) ====== -->
+      <div class="card card-info mt-3">
+        <div class="card-header"
+             style="background:#1C5CD4; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem;">
+          <h3 class="card-title mb-0">Oficial o Voluntario a Cargo</h3>
+        </div>
+        <div class="card-body">
+          {{ oficial_form.as_p }}
+        </div>
+      </div>
+
+      <!-- ====== Tomo Estadísticas (PLOMO) ====== -->
+      <div class="card card-secondary mt-3">
+        <div class="card-header">
+          <h3 class="card-title mb-0">Tomo Estadísticas</h3>
+        </div>
+        <div class="card-body">
+          {{ estadistica_form.as_p }}
+        </div>
+      </div>
+
+      <!-- ====== Resumen del Acto (AZUL) ====== -->
+      <div class="card card-info mt-3">
+        <div class="card-header"
+             style="background:#1C5CD4; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem;">
+          <h3 class="card-title mb-0">Resumen del Acto</h3>
+        </div>
+        <div class="card-body">
+          {{ servicio_form.resumen|add_class:"form-control" }}
+        </div>
+      </div>
+
+      <!-- ====== Constancia de Voluntarios Lesionados (PLOMO) + botón AZUL ====== -->
+      <div class="card card-secondary mt-3">
+        <div class="card-header d-flex align-items-center" style="padding-left:1.25rem; padding-right:calc(1.25rem + 1rem);">
+          <h3 class="card-title mb-0">Constancia de Voluntarios Lesionados</h3>
+          <button type="button"
+                  class="btn btn-sm text-white ml-auto"
+                  id="add-vol"
+                  data-prefix="{{ vol_formset.prefix }}"
+                  style="background:#1C5CD4; border-color:#1C5CD4;">
+            Agregar
+          </button>
+        </div>
+        <div class="card-body">
+          {{ vol_formset.management_form }}
+          {% if vol_formset.non_form_errors %}<div class="alert alert-danger">{{ vol_formset.non_form_errors }}</div>{% endif %}
+          <div id="{{ vol_formset.prefix }}-formset">
+            {% for f in vol_formset.forms %}
+            <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+              {{ f.id }}
+              <div class="row">
+                <div class="col-md-4 mb-2">{{ f.nombre.label_tag }} {{ f.nombre|add_class:'form-control' }}</div>
+                <div class="col-md-4 mb-2">{{ f.compania.label_tag }} {{ f.compania|add_class:'form-control' }}</div>
+                <div class="col-md-4 mb-2">{{ f.numero_registro.label_tag }} {{ f.numero_registro|add_class:'form-control' }}</div>
+              </div>
+              <div class="text-right mt-2">
+                {% if f.instance.pk %} {{ f.DELETE }} <label>Eliminar</label> {% endif %}
+                <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== Constancia Policial / Administrativa (AZUL) ====== -->
+      <div class="card card-info mt-3">
+        <div class="card-header"
+             style="background:#1C5CD4; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem;">
+          <h3 class="card-title mb-0">Constancia Policial / Administrativa</h3>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6 mb-2">
+              {{ cp_form.comisaria.label_tag }}
+              {{ cp_form.comisaria|add_class:'form-control' }}
+            </div>
+            <div class="col-md-3 mb-2">
+              {{ cp_form.libro_numero.label_tag }}
+              {{ cp_form.libro_numero|add_class:'form-control' }}
+            </div>
+            <div class="col-md-3 mb-2">
+              {{ cp_form.hoja_numero.label_tag }}
+              {{ cp_form.hoja_numero|add_class:'form-control' }}
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col-md-12 mb-2">
+              {{ cp_form.parrafo.label_tag }}
+              {{ cp_form.parrafo|add_class:'form-control' }}
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col-md-6 mb-2">
+              {{ cp_form.constancia_dejada_por.label_tag }}
+              {{ cp_form.constancia_dejada_por|add_class:'form-control' }}
+            </div>
+            <div class="col-md-6 mb-2">
+              {{ cp_form.cargo.label_tag }}
+              {{ cp_form.cargo|add_class:'form-control' }}
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col-md-4 mb-2">
+              {{ cp_form.fecha.label_tag }}
+              {{ cp_form.fecha|add_class:'form-control' }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== ¿Informe finalizado? (AZUL) ====== -->
+      <div class="card card-info mt-3">
+        <div class="card-header"
+             style="background:#1C5CD4; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem;">
+          <h3 class="card-title mb-0">¿Informe finalizado?</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-check">
+            {{ servicio_form.informe_terminado|add_class:"form-check-input" }}
+            <label class="form-check-label" for="{{ servicio_form.informe_terminado.id_for_label }}">
+              Marcar si el informe está finalizado
+            </label>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary btn-flat">
+                <i class="fas fa-save"></i> Guardar
+            </button>
+            <a href="{{ list_url }}" class="btn btn-danger btn-flat">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </div>
+    </div>
+</form>
+
+{# ======================= TEMPLATES empty_form (uno por formset) ======================= #}
+<script type="text/template" id="{{ veh_formset.prefix }}-empty-template">
+  <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+    {{ veh_formset.empty_form.id }}
+    <div class="row">
+      <div class="col-md-2 mb-2">{{ veh_formset.empty_form.placa_patente.label_tag }} {{ veh_formset.empty_form.placa_patente|add_class:'form-control' }}</div>
+      <div class="col-md-2 mb-2">{{ veh_formset.empty_form.marca.label_tag }} {{ veh_formset.empty_form.marca|add_class:'form-control' }}</div>
+      <div class="col-md-2 mb-2">{{ veh_formset.empty_form.modelo.label_tag }} {{ veh_formset.empty_form.modelo|add_class:'form-control' }}</div>
+      <div class="col-md-2 mb-2">{{ veh_formset.empty_form.cantidad_ocupantes.label_tag }} {{ veh_formset.empty_form.cantidad_ocupantes|add_class:'form-control' }}</div>
+      <div class="col-md-2 mb-2">{{ veh_formset.empty_form.dano.label_tag }} {{ veh_formset.empty_form.dano|add_class:'form-control' }}</div>
+      <div class="col-md-2 mb-2">{{ veh_formset.empty_form.inc_origen.label_tag }} {{ veh_formset.empty_form.inc_origen|add_class:'form-control' }}</div>
+    </div>
+    <div class="text-right mt-2">
+      {{ veh_formset.empty_form.DELETE }} <label style="display:none;">Eliminar</label>
+      <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+    </div>
+  </div>
+</script>
+
+<script type="text/template" id="{{ cond_formset.prefix }}-empty-template">
+  <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+    {{ cond_formset.empty_form.id }}
+    <div class="row">
+      <div class="col-md-6 mb-2">{{ cond_formset.empty_form.nombre.label_tag }} {{ cond_formset.empty_form.nombre|add_class:'form-control' }}</div>
+      <div class="col-md-6 mb-2">{{ cond_formset.empty_form.rut.label_tag }} {{ cond_formset.empty_form.rut|add_class:'form-control' }}</div>
+    </div>
+    <div class="text-right mt-2">
+      {{ cond_formset.empty_form.DELETE }} <label style="display:none;">Eliminar</label>
+      <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+    </div>
+  </div>
+</script>
+
+<script type="text/template" id="{{ mat_formset.prefix }}-empty-template">
+  <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+    {{ mat_formset.empty_form.id }}
+    <div class="row">
+      <div class="col-md-3 mb-2">{{ mat_formset.empty_form.tipo.label_tag }} {{ mat_formset.empty_form.tipo|add_class:'form-control' }}</div>
+      <div class="col-md-3 mb-2">{{ mat_formset.empty_form.nombre.label_tag }} {{ mat_formset.empty_form.nombre|add_class:'form-control' }}</div>
+      <div class="col-md-3 mb-2">{{ mat_formset.empty_form.compania_distribuidora.label_tag }} {{ mat_formset.empty_form.compania_distribuidora|add_class:'form-control' }}</div>
+      <div class="col-md-3 mb-2">{{ mat_formset.empty_form.cantidad.label_tag }} {{ mat_formset.empty_form.cantidad|add_class:'form-control' }}</div>
+    </div>
+    <div class="text-right mt-2">
+      {{ mat_formset.empty_form.DELETE }} <label style="display:none;">Eliminar</label>
+      <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+    </div>
+  </div>
+</script>
+
+<script type="text/template" id="{{ les_formset.prefix }}-empty-template">
+  <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+    {{ les_formset.empty_form.id }}
+    <div class="row">
+      <div class="col-md-2 mb-2">{{ les_formset.empty_form.nombre.label_tag }} {{ les_formset.empty_form.nombre|add_class:'form-control' }}</div>
+      <div class="col-md-2 mb-2">{{ les_formset.empty_form.run.label_tag }} {{ les_formset.empty_form.run|add_class:'form-control' }}</div>
+      <div class="col-md-2 mb-2">{{ les_formset.empty_form.sexo.label_tag }} {{ les_formset.empty_form.sexo|add_class:'form-control' }}</div>
+      <div class="col-md-2 mb-2">{{ les_formset.empty_form.edad.label_tag }} {{ les_formset.empty_form.edad|add_class:'form-control' }}</div>
+      <div class="col-md-2 mb-2">{{ les_formset.empty_form.vehiculo.label_tag }} {{ les_formset.empty_form.vehiculo|add_class:'form-control' }}</div>
+      <div class="col-md-2 mb-2">{{ les_formset.empty_form.fallecido.label_tag }} {{ les_formset.empty_form.fallecido|add_class:'form-control' }}</div>
+    </div>
+    <div class="text-right mt-2">
+      {{ les_formset.empty_form.DELETE }} <label style="display:none;">Eliminar</label>
+      <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+    </div>
+  </div>
+</script>
+
+<script type="text/template" id="{{ seg_formset.prefix }}-empty-template">
+  <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+    {{ seg_formset.empty_form.id }}
+    <div class="row">
+      <div class="col-md-6 mb-2">{{ seg_formset.empty_form.compania.label_tag }} {{ seg_formset.empty_form.compania|add_class:'form-control' }}</div>
+      <div class="col-md-6 mb-2">{{ seg_formset.empty_form.especies_aseguradas.label_tag }} {{ seg_formset.empty_form.especies_aseguradas|add_class:'form-control' }}</div>
+    </div>
+    <div class="text-right mt-2">
+      {{ seg_formset.empty_form.DELETE }} <label style="display:none;">Eliminar</label>
+      <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+    </div>
+  </div>
+</script>
+
+<script type="text/template" id="{{ asis_formset.prefix }}-empty-template">
+  <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+    {{ asis_formset.empty_form.id }}
+    <div class="row">
+      <div class="col-md-2 mb-2">{{ asis_formset.empty_form.compania.label_tag }} {{ asis_formset.empty_form.compania|add_class:'form-control' }}</div>
+      <div class="col-md-2 mb-2">{{ asis_formset.empty_form.unidad.label_tag }} {{ asis_formset.empty_form.unidad|add_class:'form-control' }}</div>
+      <div class="col-md-2 mb-2">{{ asis_formset.empty_form.hr63.label_tag }} {{ asis_formset.empty_form.hr63|add_class:'form-control' }}</div>
+      <div class="col-md-2 mb-2">{{ asis_formset.empty_form.hr69.label_tag }} {{ asis_formset.empty_form.hr69|add_class:'form-control' }}</div>
+      <div class="col-md-2 mb-2">{{ asis_formset.empty_form.hr610.label_tag }} {{ asis_formset.empty_form.hr610|add_class:'form-control' }}</div>
+    </div>
+    <div class="text-right mt-2">
+      {{ asis_formset.empty_form.DELETE }} <label style="display:none;">Eliminar</label>
+      <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+    </div>
+  </div>
+</script>
+
+<script type="text/template" id="{{ con_formset.prefix }}-empty-template">
+  <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+    {{ con_formset.empty_form.id }}
+    <div class="row">
+      <div class="col-md-3 mb-2">{{ con_formset.empty_form.tipo.label_tag }} {{ con_formset.empty_form.tipo|add_class:'form-control' }}</div>
+      <div class="col-md-3 mb-2">{{ con_formset.empty_form.procedencia.label_tag }} {{ con_formset.empty_form.procedencia|add_class:'form-control' }}</div>
+      <div class="col-md-3 mb-2">{{ con_formset.empty_form.num_moviles.label_tag }} {{ con_formset.empty_form.num_moviles|add_class:'form-control' }}</div>
+      <div class="col-md-3 mb-2">{{ con_formset.empty_form.a_cargo.label_tag }} {{ con_formset.empty_form.a_cargo|add_class:'form-control' }}</div>
+    </div>
+    <div class="text-right mt-2">
+      {{ con_formset.empty_form.DELETE }} <label style="display:none;">Eliminar</label>
+      <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+    </div>
+  </div>
+</script>
+
+<script type="text/template" id="{{ vol_formset.prefix }}-empty-template">
+  <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+    {{ vol_formset.empty_form.id }}
+    <div class="row">
+      <div class="col-md-4 mb-2">{{ vol_formset.empty_form.nombre.label_tag }} {{ vol_formset.empty_form.nombre|add_class:'form-control' }}</div>
+      <div class="col-md-4 mb-2">{{ vol_formset.empty_form.compania.label_tag }} {{ vol_formset.empty_form.compania|add_class:'form-control' }}</div>
+      <div class="col-md-4 mb-2">{{ vol_formset.empty_form.numero_registro.label_tag }} {{ vol_formset.empty_form.numero_registro|add_class:'form-control' }}</div>
+    </div>
+    <div class="text-right mt-2">
+      {{ vol_formset.empty_form.DELETE }} <label style="display:none;">Eliminar</label>
+      <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+    </div>
+  </div>
+</script>
+
+<!-- ======================= JS ======================= -->
+<script>
+(function () {
+  function addForm(prefix) {
+    const totalId = 'id_' + prefix + '-TOTAL_FORMS';
+    const contId  = prefix + '-formset';
+    const tmplId  = prefix + '-empty-template';
+
+    const totalFormsInput = document.getElementById(totalId);
+    const container = document.getElementById(contId);
+    const tmpl = document.getElementById(tmplId);
+
+    if (!totalFormsInput || !container || !tmpl) {
+      alert('Falta configuración del formset ' + prefix);
+      return;
+    }
+
+    const formCount = parseInt(totalFormsInput.value || '0', 10);
+    const html = tmpl.innerHTML.replace(/__prefix__/g, formCount);
+    container.insertAdjacentHTML('beforeend', html);
+    totalFormsInput.value = formCount + 1;
+  }
+
+  function clearFormItem(item) {
+    item.style.display = '';
+    item.querySelectorAll('input, select, textarea').forEach(function (el) {
+      if (!el.name) return;
+      if (el.tagName === 'INPUT') {
+        if (el.type === 'checkbox' || el.type === 'radio') {
+          el.checked = false;
+        } else {
+          el.value = '';
+        }
+      } else if (el.tagName === 'SELECT') {
+        el.selectedIndex = 0;
+      } else if (el.tagName === 'TEXTAREA') {
+        el.value = '';
+      }
+    });
+    const del = item.querySelector('input[name$="-DELETE"]');
+    if (del) del.checked = false;
+    const pk = item.querySelector('input[name$="-id"]');
+    if (pk) pk.value = '';
+  }
+
+  function renumerar(container, prefix) {
+    // Solo los visibles cuentan para indices y TOTAL_FORMS
+    const items = Array.from(container.querySelectorAll('.formset-item'))
+      .filter(el => el.style.display !== 'none');
+
+    items.forEach((el, idx) => {
+      el.querySelectorAll('input, select, textarea, label').forEach(node => {
+        if (node.name) node.name = node.name.replace(/-(\d+)-/g, '-' + idx + '-');
+        if (node.id) node.id = node.id
+          .replace(/_(\d+)_/g, '_' + idx + '_')
+          .replace(/-(\d+)-/g, '-' + idx + '-');
+        if (node.htmlFor) node.htmlFor = node.htmlFor
+          .replace(/_(\d+)_/g, '_' + idx + '_')
+          .replace(/-(\d+)-/g, '-' + idx + '-');
+      });
+    });
+
+    const totalEl = document.getElementById('id_' + prefix + '-TOTAL_FORMS');
+    if (totalEl) totalEl.value = items.length;
+  }
+
+  // Botones Agregar
+  [
+    'veh','cond','mat','les','seg','asis','con','vol'
+  ].forEach(function (slug) {
+    const btn = document.getElementById('add-' + slug);
+    if (!btn) return;
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      addForm(this.dataset.prefix);
+    });
+  });
+
+  // Eliminar fila con protección de "última fila"
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('.btn-remove');
+    if (!btn) return;
+    e.preventDefault();
+
+    const item = btn.closest('.formset-item');
+    if (!item) return;
+
+    const container = item.parentElement;
+    const visibleItems = Array.from(container.querySelectorAll('.formset-item'))
+      .filter(el => el.style.display !== 'none');
+
+    // Prefijo desde el id del contenedor
+    const containerId = container.id || '';
+    const suffix = '-formset';
+    const prefix = containerId.endsWith(suffix) ? containerId.slice(0, -suffix.length) : null;
+
+    const delInput = item.querySelector('input[name$="-DELETE"]');
+    const idInput  = item.querySelector('input[name$="-id"]');
+
+    // Si es la única fila visible:
+    if (visibleItems.length === 1) {
+      if (idInput && idInput.value) {
+        alert('No puedes eliminar la última fila. Agrega otra primero.');
+        return;
+      } else {
+        // Nueva → limpiar en lugar de quitar
+        clearFormItem(item);
+        return;
+      }
+    }
+
+    // Si hay más de una fila visible:
+    if (delInput && idInput && idInput.value) {
+      // Guardada → marcar DELETE y ocultar
+      delInput.checked = true;
+      item.style.display = 'none';
+      return;
+    }
+
+    // Nueva → quitar y renumerar
+    item.remove();
+    if (prefix) renumerar(container, prefix);
+  });
+})();
+</script>
+
+{% endblock %}

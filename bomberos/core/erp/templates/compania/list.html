@@ -1,0 +1,37 @@
+{% extends 'list.html' %}
+
+{% load static %}
+
+{% block head_list %}
+  <!-- CSRF para peticiones AJAX -->
+  <meta name="csrf-token" content="{{ csrf_token }}">
+
+  <!-- URL de retorno al listado (útil si tras borrar quieres redirigir) -->
+  <script>
+    window.LIST_URL_GLOBAL = "{{ list_url }}";
+  </script>
+
+  <!-- JS principal del listado -->
+  <script src="{% static 'compania/js/list.js' %}"></script>
+{% endblock %}
+
+{% block columns %}
+  <tr>
+
+    <th scope="col" style="width: 15%;">Nombre</th>
+    <th scope="col" style="width: 20%;">Dirección</th>
+    <th scope="col" style="width: 10%;">Teléfono</th>
+    <th scope="col" style="width: 10%;">Comandante</th>
+    <th scope="col" style="width: 20%;">Ubicación</th>
+    <th scope="col" style="width: 20%;">Opciones</th>
+    
+  </tr>
+{% endblock %}
+
+{% block rows %}
+
+{% endblock %}
+
+{% block javascript %}
+
+{% endblock %}

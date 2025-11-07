@@ -1,0 +1,1184 @@
+{% extends 'layout.html' %}
+{% load widget_tweaks %}
+
+{% block content %}
+<form method="post" action="." enctype="multipart/form-data" id="incendio-form">
+    <div class="card card-primary shadow-sm">
+        <div class="card-header" 
+        style="background:#1C5CD4; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem;">
+            <h3 class="card-title">
+                {% if action == 'add' %}
+                    <i class="fas fa-plus"></i> Crear Informe de Incendio
+                {% else %}
+                    <i class="fas fa-edit"></i> Editar Informe de Servicio
+                {% endif %}
+            </h3>
+        </div>
+        <div class="card-body">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="{{ action }}">
+
+            {% if form.errors or servicio_form.errors %}
+            <div class="alert alert-danger alert-dismissible">
+                <button type="button" class="close" data-dismiss="alert">×</button>
+                <h5><i class="icon fas fa-ban"></i> Errores encontrados</h5>
+                <ul>
+                    {% for field in servicio_form %}
+                        {% for error in field.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+
+                        <!-- ====== Datos generales  ====== -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card card-secondary">
+                        <div class="card-header">
+                            <h3 class="card-title">Datos Generales</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    {{ servicio_form.acto.label_tag }}
+                                    {{ servicio_form.acto|add_class:"form-control" }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    {{ servicio_form.correlativo.label_tag }}
+                                    {{ servicio_form.correlativo|add_class:"form-control" }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    {{ servicio_form.fecha_creacion.label_tag }}
+                                    {{ servicio_form.fecha_creacion|add_class:"form-control" }}
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    {{ servicio_form.direccion.label_tag }}
+                                    {{ servicio_form.direccion|add_class:"form-control" }}
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    {{ servicio_form.numero.label_tag }}
+                                    {{ servicio_form.numero|add_class:"form-control" }}
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    {{ servicio_form.esquina.label_tag }}
+                                    {{ servicio_form.esquina|add_class:"form-control" }}
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    {{ servicio_form.poblacion.label_tag }}
+                                    {{ servicio_form.poblacion|add_class:"form-control" }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    {{ servicio_form.block.label_tag }}
+                                    {{ servicio_form.block|add_class:"form-control" }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    {{ servicio_form.depto.label_tag }}
+                                    {{ servicio_form.depto|add_class:"form-control" }}
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    {{ servicio_form.sector.label_tag }}
+                                    {{ servicio_form.sector|add_class:"form-control" }}
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    {{ servicio_form.comuna.label_tag }}
+                                    {{ servicio_form.comuna|add_class:"form-control" }}
+                                </div>
+                               
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Datos específicos incendio -->
+                <div class="col-md-6">
+                    <div class="card card-secondary">
+                        <div class="card-header">
+                            <h3 class="card-title">Datos Grupo Familiar</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    {{ form.condicion_propietario.label_tag }}
+                                    {{ form.condicion_propietario|add_class:"form-control" }}
+                                </div>
+                                <div class="col-md-6 mb-6">
+                                    {{ form.nombre_ocupante.label_tag }}
+                                    {{ form.nombre_ocupante|add_class:"form-control" }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    {{ form.cedula_identidad.label_tag }}
+                                    {{ form.cedula_identidad|add_class:"form-control" }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    {{ form.grupo_familiar_total.label_tag }}
+                                    {{ form.grupo_familiar_total|add_class:"form-control" }}
+                                </div>
+
+                                <div class="col-md-3 mb-3">
+                                    {{ form.grupo_familiar_adultos.label_tag }}
+                                    {{ form.grupo_familiar_adultos|add_class:"form-control" }}
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    {{ form.grupo_familiar_menores.label_tag }}
+                                    {{ form.grupo_familiar_menores|add_class:"form-control" }}
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    {{ form.telefono_contacto.label_tag }}
+                                    {{ form.telefono_contacto|add_class:"form-control" }}
+                                </div>
+                               
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+                                        <!-- ====== Características del lugar ====== -->
+            <div class="card card-info mt-3">
+                <div class="card-header"
+                style="background:#1C5CD4; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem;">
+                    <h3 class="card-title">Características del Lugar</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-check mb-2">
+                                {{ servicio_form.lugar_casa }} <label class="form-check-label" for="{{ servicio_form.lugar_casa.id_for_label }}">{{ servicio_form.lugar_casa.label }}</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                {{ servicio_form.lugar_negocio }} <label class="form-check-label" for="{{ servicio_form.lugar_negocio.id_for_label }}">{{ servicio_form.lugar_negocio.label }}</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                {{ servicio_form.lugar_edifpubl }} <label class="form-check-label" for="{{ servicio_form.lugar_edifpubl.id_for_label }}">{{ servicio_form.lugar_edifpubl.label }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check mb-2">
+                                {{ servicio_form.lugar_industria }} <label class="form-check-label" for="{{ servicio_form.lugar_industria.id_for_label }}">{{ servicio_form.lugar_industria.label }}</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                {{ servicio_form.lugar_sitio_eriazo }} <label class="form-check-label" for="{{ servicio_form.lugar_sitio_eriazo.id_for_label }}">{{ servicio_form.lugar_sitio_eriazo.label }}</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                {{ servicio_form.lugar_depart }} <label class="form-check-label" for="{{ servicio_form.lugar_depart.id_for_label }}">{{ servicio_form.lugar_depart.label }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check mb-2">
+                                {{ servicio_form.lugar_est_educac }} <label class="form-check-label" for="{{ servicio_form.lugar_est_educac.id_for_label }}">{{ servicio_form.lugar_est_educac.label }}</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                {{ servicio_form.lugar_via_publica }} <label class="form-check-label" for="{{ servicio_form.lugar_via_publica.id_for_label }}">{{ servicio_form.lugar_via_publica.label }}</label>
+                            </div>
+                            
+                        </div>
+                        <div class="col-md-3">
+                            <label for="{{ servicio_form.lugar_otros.id_for_label }}">{{ servicio_form.lugar_otros.label }}</label>
+                            {{ servicio_form.lugar_otros|add_class:'form-control' }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+                        <!-- ====== Datos generales  ====== -->
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card card-secondary">
+                        <div class="card-header">
+                            <h3 class="card-title">Fases Alcanzadas</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-check mb-2">
+                                {{ form.fase_ignicion }} <label class="form-check-label" for="{{ form.fase_ignicion.id_for_label }}">{{ form.fase_ignicion.label }}</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                {{ form.fase_incremento_temp }} <label class="form-check-label" for="{{ form.fase_incremento_temp.id_for_label }}">{{ form.fase_incremento_temp.label }}</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                {{ form.fase_libre_combustion }} <label class="form-check-label" for="{{ form.fase_libre_combustion.id_for_label }}">{{ form.fase_libre_combustion.label }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check mb-2">
+                                {{ form.fase_latente_combustion}} <label class="form-check-label" for="{{ form.fase_latente_combustion.id_for_label }}">{{ form.fase_latente_combustion.label }}</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                {{ form.fase_decaimiento }} <label class="form-check-label" for="{{ form.fase_decaimiento.id_for_label }}">{{ form.fase_decaimiento.label }}</label>
+                            </div>
+                        </div>
+                       
+                    </div>
+                        </div>
+                    </div>
+                </div>
+
+               
+            </div>
+
+
+
+<!-- ========================================== -->
+<!-- TIPO DE CONSTRUCCIÓN -->
+<!-- ========================================== -->
+<div class="card card-info mt-3">
+  <div class="card-header" style="background:#1C5CD4; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem;">
+    <h3 class="card-title">Tipo de Construcción</h3>
+  </div>
+  <div class="card-body">
+    <div class="row mb-3">
+      <div class="col-md-3">
+        {{ tipocons_form.pisos.label_tag }}
+        {{ tipocons_form.pisos|add_class:"form-control" }}
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-3">
+        <div class="form-check mb-2">
+          {{ tipocons_form.construccion_hormigon }}
+          <label class="form-check-label" for="{{ tipocons_form.construccion_hormigon.id_for_label }}">Hormigón</label>
+        </div>
+        <div class="form-check mb-2">
+          {{ tipocons_form.construccion_acero }}
+          <label class="form-check-label" for="{{ tipocons_form.construccion_acero.id_for_label }}">Acero</label>
+        </div>
+        <div class="form-check mb-2">
+          {{ tipocons_form.construccion_albanileria }}
+          <label class="form-check-label" for="{{ tipocons_form.construccion_albanileria.id_for_label }}">Albañilería (Ladrillo)</label>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="form-check mb-2">
+          {{ tipocons_form.construccion_madera }}
+          <label class="form-check-label" for="{{ tipocons_form.construccion_madera.id_for_label }}">Madera</label>
+        </div>
+        <div class="form-check mb-2">
+          {{ tipocons_form.construccion_adobe }}
+          <label class="form-check-label" for="{{ tipocons_form.construccion_adobe.id_for_label }}">Adobe</label>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="form-check mb-2">
+          {{ tipocons_form.construccion_prefabricada }}
+          <label class="form-check-label" for="{{ tipocons_form.construccion_prefabricada.id_for_label }}">Pre-Fabricada</label>
+        </div>
+        <div class="form-check mb-2">
+          {{ tipocons_form.construccion_mixta }}
+          <label class="form-check-label" for="{{ tipocons_form.construccion_mixta.id_for_label }}">Mixta</label>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        
+        {{ tipocons_form.construccion_otra_detalle.label_tag }}
+        {{ tipocons_form.construccion_otra_detalle|add_class:"form-control" }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- LUGAR DE INICIO -->
+<!-- ========================================== -->
+<div class="card card-secondary mt-3">
+  <div class="card-header">
+    <h3 class="card-title">Lugar de Inicio</h3>
+  </div>
+  <div class="card-body">
+    <div class="row mb-3">
+      <div class="col-md-3">
+        {{ lugari_form.pisos.label_tag }}
+        {{ lugari_form.pisos|add_class:"form-control" }}
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-3">
+        <div class="form-check mb-2">
+          {{ lugari_form.lugar_dormitorio }}
+          <label class="form-check-label" for="{{ lugari_form.lugar_dormitorio.id_for_label }}">Dormitorio</label>
+        </div>
+        <div class="form-check mb-2">
+          {{ lugari_form.lugar_living }}
+          <label class="form-check-label" for="{{ lugari_form.lugar_living.id_for_label }}">Living</label>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="form-check mb-2">
+          {{ lugari_form.lugar_comedor }}
+          <label class="form-check-label" for="{{ lugari_form.lugar_comedor.id_for_label }}">Comedor</label>
+        </div>
+        <div class="form-check mb-2">
+          {{ lugari_form.lugar_cocina }}
+          <label class="form-check-label" for="{{ lugari_form.lugar_cocina.id_for_label }}">Cocina</label>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="form-check mb-2">
+          {{ lugari_form.lugar_bano }}
+          <label class="form-check-label" for="{{ lugari_form.lugar_bano.id_for_label }}">Baño</label>
+        </div>
+        <div class="form-check mb-2">
+          {{ lugari_form.lugar_bodega }}
+          <label class="form-check-label" for="{{ lugari_form.lugar_bodega.id_for_label }}">Bodega</label>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        {{ lugari_form.lugar_otro_detalle.label_tag }}
+        {{ lugari_form.lugar_otro_detalle|add_class:"form-control" }}
+      </div>
+    </div>
+  </div>
+</div>
+
+
+            <!-- ====== Vehículos Involucrados ====== -->
+            <div class="card card-info mt-3">
+                <div class="card-header d-flex justify-content-between align-items-center"
+                style="background:#1C5CD4; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem;"
+                >
+                    <h3 class="card-title">Datos del Vehículo</h3>
+                    <button type="button" class="btn btn-sm btn-secondary ml-auto mr-3" id="add-vehinc" data-prefix="{{ vehinc_formset.prefix }}">Agregar</button>
+                </div>
+                <div class="card-body">
+                    {{ vehinc_formset.management_form }}
+                    <div id="{{ vehinc_formset.prefix }}-formset">
+                        {% for f in vehinc_formset.forms %}
+                        <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+                          {{ f.id }}
+                            <div class="row">
+                                <div class="col-md-2 mb-2">{{ f.placa_patente.label_tag }} {{ f.placa_patente|add_class:'form-control' }}</div>
+                                <div class="col-md-2 mb-2">{{ f.marca.label_tag }} {{ f.marca|add_class:'form-control' }}</div>
+                                <div class="col-md-2 mb-2">{{ f.modelo.label_tag }} {{ f.modelo|add_class:'form-control' }}</div>
+                                <div class="col-md-2 mb-2">{{ f.lugar_ini.label_tag }} {{ f.lugar_ini|add_class:'form-control' }}</div>
+
+                            </div>
+                            <div class="text-right mt-2">
+                                {% if f.instance.pk %} {{ f.DELETE }} <label>Eliminar</label> {% endif %}
+                                <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </div>
+
+<!--  DETALLES DE DAÑOS -->
+
+<div class="card card-secondary mt-3">
+  <div class="card-header">
+    <h3 class="card-title">Detalles de Daños</h3>
+  </div>
+  <div class="card-body">
+    <div class="row mb-3">
+      <div class="col-md-4">
+        {{ detdanos_form.vivienda.label_tag }}
+        <div class="input-group">
+          {{ detdanos_form.vivienda|add_class:"form-control"|attr:"type:number"|attr:"min:0"|attr:"max:100" }}
+          <span class="input-group-text">%</span>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        {{ detdanos_form.enseres.label_tag }}
+        <div class="input-group">
+          {{ detdanos_form.enseres|add_class:"form-control"|attr:"type:number"|attr:"min:0"|attr:"max:100" }}
+          <span class="input-group-text">%</span>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        {{ detdanos_form.vehiculo.label_tag }}
+        <div class="input-group">
+          {{ detdanos_form.vehiculo|add_class:"form-control"|attr:"type:number"|attr:"min:0"|attr:"max:100" }}
+          <span class="input-group-text">%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-12">
+        {{ detdanos_form.otros_danos_detalle.label_tag }}
+        {{ detdanos_form.otros_danos_detalle|add_class:"form-control"|attr:"rows:3" }}
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!--  TIPO DE INCENDIO -->
+
+<div class="card card-info mt-3">
+  <div class="card-header" style="background:#1C5CD4; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem;">   
+    <h3 class="card-title">Tipo de Incendio</h3>
+  </div>
+
+  <div class="card-body">
+    <div class="row mb-3">
+      <div class="col-md-4">
+        <div class="form-check mb-2">
+          {{ tipoinc_form.incendio_compartimental }}
+          <label class="form-check-label" for="{{ tipoinc_form.incendio_compartimental.id_for_label }}">
+            Compartimental
+          </label>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="form-check mb-2">
+          {{ tipoinc_form.incendio_estructural }}
+          <label class="form-check-label" for="{{ tipoinc_form.incendio_estructural.id_for_label }}">
+            Estructural
+          </label>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="form-check mb-2">
+          {{ tipoinc_form.incendio_multicompartimental }}
+          <label class="form-check-label" for="{{ tipoinc_form.incendio_multicompartimental.id_for_label }}">
+            Multicompartimental
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-12">
+        {{ tipoinc_form.observaciones.label_tag }}
+        {{ tipoinc_form.observaciones|add_class:"form-control"|attr:"rows:3" }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== Lesionados ====== -->
+<div class="card card-secondary mt-3">
+  <div class="card-header d-flex align-items-center"
+       style="
+         /* mantenemos el gris del card-secondary */
+         padding-left: 1.25rem;                  /* igual que .card-body */
+         padding-right: calc(1.25rem + 1rem);    /* body (1.25rem) + formset-item .p-3 (1rem) */
+       ">
+    <h3 class="card-title mb-0">Lesionados y/o Muertos</h3>
+
+    <!-- Empujado a la derecha y con color azul personalizado -->
+    <button type="button"
+            class="btn btn-sm text-white ml-auto"
+            id="add-les"
+            data-prefix="{{ les_formset.prefix }}"
+            style="background:#1C5CD4; border-color:#1C5CD4;">
+      Agregar
+    </button>
+  </div>
+
+  <div class="card-body">
+    {{ les_formset.management_form }}
+    <div id="{{ les_formset.prefix }}-formset">
+      {% for f in les_formset.forms %}
+      <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+        {{ f.id }}
+        <div class="row">
+          <div class="col-md-2 mb-2">{{ f.nombre.label_tag }} {{ f.nombre|add_class:'form-control' }}</div>
+          <div class="col-md-2 mb-2">{{ f.run.label_tag }} {{ f.run|add_class:'form-control' }}</div>
+          <div class="col-md-2 mb-2">{{ f.sexo.label_tag }} {{ f.sexo|add_class:'form-control' }}</div>
+          <div class="col-md-2 mb-2">{{ f.edad.label_tag }} {{ f.edad|add_class:'form-control' }}</div>
+          <div class="col-md-2 mb-2">{{ f.fallecido.label_tag }} {{ f.fallecido|add_class:'form-control' }}</div>
+          <div class="col-md-2 mb-2">{{ f.lesionado.label_tag }} {{ f.lesionado|add_class:'form-control' }}</div>
+        </div>
+        <div class="text-right mt-2">
+          {% if f.instance.pk %} {{ f.DELETE }} <label>Eliminar</label> {% endif %}
+          <button type="button" class="btn btn-sm btn-danger btn-remove">
+            <i class="fas fa-trash"></i> Eliminar fila
+          </button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- ====== Materiales Peligrosos ====== -->
+<div class="card card-info mt-3">
+  <div class="card-header d-flex align-items-center"
+       style="
+         background:#1C5CD4; color:#fff;
+         border-top-left-radius:.5rem; border-top-right-radius:.5rem;
+         /* Alinea con el botón rojo dentro del body (p-3) + formset-item (p-3) */
+         padding-left: 1.25rem;
+         padding-right: calc(1.25rem + 1rem);
+       ">
+    <h3 class="card-title mb-0">Materiales Peligrosos</h3>
+
+    <!-- Empujado a la derecha y en gris -->
+    <button type="button"
+            class="btn btn-sm btn-secondary ml-auto"
+            id="add-mat"
+            data-prefix="{{ mat_formset.prefix }}">
+      Agregar
+    </button>
+  </div>
+
+  <div class="card-body">
+    {{ mat_formset.management_form }}
+    <div id="{{ mat_formset.prefix }}-formset">
+      {% for f in mat_formset.forms %}
+      <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+        {{ f.id }}
+        <div class="row">
+          <div class="col-md-3 mb-2">{{ f.tipo.label_tag }} {{ f.tipo|add_class:'form-control' }}</div>
+          <div class="col-md-3 mb-2">{{ f.nombre.label_tag }} {{ f.nombre|add_class:'form-control' }}</div>
+          <div class="col-md-3 mb-2">{{ f.compania_distribuidora.label_tag }} {{ f.compania_distribuidora|add_class:'form-control' }}</div>
+          <div class="col-md-3 mb-2">{{ f.cantidad.label_tag }} {{ f.cantidad|add_class:'form-control' }}</div>
+        </div>
+        <div class="text-right mt-2">
+          {% if f.instance.pk %} {{ f.DELETE }} <label>Eliminar</label> {% endif %}
+          <button type="button" class="btn btn-sm btn-danger btn-remove">
+            <i class="fas fa-trash"></i> Eliminar fila
+          </button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+
+<div class="card card-secondary mt-3">
+    <div class="card-header">
+        <h4 class="card-title mb-0">Gas</h4>
+    </div>
+    <div class="card-body">
+        <div class="form-row align-items-center mb-3">
+            <div class="col-md-3">
+                <div class="form-check">
+                    {{ gas_form.cilindro|add_class:"form-check-input" }}
+                    <label class="form-check-label" for="{{ gas_form.cilindro.id_for_label }}">
+                        Cilindro
+                    </label>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                {{ gas_form.unidades_cilindro.label_tag }}
+                {{ gas_form.unidades_cilindro|add_class:"form-control" }}
+                <small class="form-text text-muted">unidades.</small>
+            </div>
+            <div class="col-md-3">
+                {{ gas_form.cantidad_cilindro.label_tag }}
+                {{ gas_form.cantidad_cilindro|add_class:"form-control" }}
+                <small class="form-text text-muted">Kgs.</small>
+            </div>
+
+            
+        </div>
+
+        <div class="form-row align-items-center mb-3">
+            <div class="col-md-3">
+                <div class="form-check">
+                    {{ gas_form.estanque|add_class:"form-check-input" }}
+                    <label class="form-check-label" for="{{ gas_form.estanque.id_for_label }}">
+                        Estanque
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-3">
+                {{ gas_form.unidades_estanque.label_tag }}
+                {{ gas_form.unidades_estanque|add_class:"form-control" }}
+                <small class="form-text text-muted">unidades.</small>
+            </div>
+            <div class="col-md-3">
+                {{ gas_form.cantidad_estanque.label_tag }}
+                {{ gas_form.cantidad_estanque|add_class:"form-control" }}
+                <small class="form-text text-muted">Kgs/M³</small>
+            </div>
+            
+        </div>
+
+        <div class="form-row align-items-center">
+            <div class="col-md-3">
+                <div class="form-check">
+                    {{ gas_form.caneria|add_class:"form-check-input" }}
+                    <label class="form-check-label" for="{{ gas_form.caneria.id_for_label }}">
+                        Cañería
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        
+
+
+
+    </div>
+</div>
+
+
+<!-- ====== Concurrencia ====== -->
+<div class="card card-info mt-3">
+  <div class="card-header d-flex align-items-center"
+       style="
+         background:#1C5CD4; color:#fff;
+         border-top-left-radius:.5rem; border-top-right-radius:.5rem;
+         padding-left: 1.25rem;
+         padding-right: calc(1.25rem + 1rem);
+       ">
+    <h3 class="card-title mb-0">Concurrieron</h3>
+
+    <!-- Botón plomo (secondary) -->
+    <button type="button"
+            class="btn btn-sm btn-secondary ml-auto"
+            id="add-con"
+            data-prefix="{{ con_formset.prefix }}">
+      Agregar
+    </button>
+  </div>
+
+  <div class="card-body">
+    {{ con_formset.management_form }}
+    <div id="{{ con_formset.prefix }}-formset">
+      {% for f in con_formset.forms %}
+      <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+        {{ f.id }}
+        <div class="row">
+          <div class="col-md-3 mb-2">{{ f.tipo.label_tag }} {{ f.tipo|add_class:'form-control' }}</div>
+          <div class="col-md-3 mb-2">{{ f.procedencia.label_tag }} {{ f.procedencia|add_class:'form-control' }}</div>
+          <div class="col-md-3 mb-2">{{ f.num_moviles.label_tag }} {{ f.num_moviles|add_class:'form-control' }}</div>
+          <div class="col-md-3 mb-2">{{ f.a_cargo.label_tag }} {{ f.a_cargo|add_class:'form-control' }}</div>
+        </div>
+        <div class="text-right mt-2">
+          {% if f.instance.pk %} {{ f.DELETE }} <label>Eliminar</label> {% endif %}
+          <button type="button" class="btn btn-sm btn-danger btn-remove">
+            <i class="fas fa-trash"></i> Eliminar fila
+          </button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+
+<!-- ====== Seguros ====== -->
+<div class="card card-secondary mt-3">
+  <div class="card-header d-flex align-items-center"
+       style="
+         padding-left: 1.25rem;
+         padding-right: calc(1.25rem + 1rem);
+       ">
+    <h3 class="card-title mb-0">Seguros</h3>
+
+    <!-- Botón azul -->
+    <button type="button"
+            class="btn btn-sm text-white ml-auto"
+            id="add-seg"
+            data-prefix="{{ seg_formset.prefix }}"
+            style="background:#1C5CD4; border-color:#1C5CD4;">
+      Agregar
+    </button>
+  </div>
+
+  <div class="card-body">
+    {{ seg_formset.management_form }}
+    <div id="{{ seg_formset.prefix }}-formset">
+      {% for f in seg_formset.forms %}
+      <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+        {{ f.id }}
+        <div class="row">
+          <div class="col-md-6 mb-2">{{ f.compania.label_tag }} {{ f.compania|add_class:'form-control' }}</div>
+          <div class="col-md-6 mb-2">{{ f.especies_aseguradas.label_tag }} {{ f.especies_aseguradas|add_class:'form-control' }}</div>
+        </div>
+        <div class="text-right mt-2">
+          {% if f.instance.pk %} {{ f.DELETE }} <label>Eliminar</label> {% endif %}
+          <button type="button" class="btn btn-sm btn-danger btn-remove">
+            <i class="fas fa-trash"></i> Eliminar fila
+          </button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+
+
+<!-- ====== Afectados ====== -->
+<div class="card card-info mt-3">
+  <div class="card-header d-flex align-items-center"
+       style="
+         background:#1C5CD4; color:#fff;
+         border-top-left-radius:.5rem; border-top-right-radius:.5rem;
+         padding-left: 1.25rem;
+         padding-right: calc(1.25rem + 1rem);
+       ">
+    <h3 class="card-title mb-0">Otros Personas Afectadas</h3>
+
+    <!-- Botón plomo -->
+    <button type="button"
+            class="btn btn-sm btn-secondary ml-auto"
+            id="add-afec"
+            data-prefix="{{ afec_formset.prefix }}">
+      Agregar
+    </button>
+  </div>
+
+  <div class="card-body">
+    {{ afec_formset.management_form }}
+    <div id="{{ afec_formset.prefix }}-formset">
+      {% for f in afec_formset.forms %}
+      <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+        {{ f.id }}
+        <div class="row">
+          <div class="col-md-2 mb-2">{{ f.nombre.label_tag }} {{ f.nombre|add_class:'form-control' }}</div>
+          <div class="col-md-1 mb-1">{{ f.run.label_tag }} {{ f.run|add_class:'form-control' }}</div>
+          <div class="col-md-1 mb-1">{{ f.tipo.label_tag }} {{ f.tipo|add_class:'form-control' }}</div>
+          <div class="col-md-2 mb-2">{{ f.direccion.label_tag }} {{ f.direccion|add_class:'form-control' }}</div>
+          <div class="col-md-1 mb-1">{{ f.adultos.label_tag }} {{ f.adultos|add_class:'form-control' }}</div>
+          <div class="col-md-1 mb-1">{{ f.menores.label_tag }} {{ f.menores|add_class:'form-control' }}</div>
+          <div class="col-md-1 mb-1">{{ f.danos_vivienda.label_tag }} {{ f.danos_vivienda|add_class:'form-control' }}</div>
+          <div class="col-md-1 mb-1">{{ f.danos_enseres.label_tag }} {{ f.danos_enseres|add_class:'form-control' }}</div>
+          <div class="col-md-1 mb-1">{{ f.danos_vehiculos.label_tag }} {{ f.danos_vehiculos|add_class:'form-control' }}</div>
+        </div>
+        <div class="text-right mt-2">
+          {% if f.instance.pk %} {{ f.DELETE }} <label>Eliminar</label> {% endif %}
+          <button type="button" class="btn btn-sm btn-danger btn-remove">
+            <i class="fas fa-trash"></i> Eliminar fila
+          </button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+
+                <!-- ====== Asistencia ====== -->
+                <div class="card card-secondary mt-3">
+                    <div class="card-header d-flex align-items-center"
+                        style="
+                         padding-left: 1.25rem;
+                        padding-right: calc(1.25rem + 1rem);
+                        ">
+                        <h3 class="card-title">Asistencia</h3>
+                        <!-- Botón azul -->
+                        <button type="button" class="btn btn-sm text-white ml-auto" id="add-asis" data-prefix="{{ asis_formset.prefix }}" style="background:#1C5CD4; border-color:#1C5CD4;">Agregar</button>
+                    </div>
+                    <div class="card-body">
+                        {{ asis_formset.management_form }}
+                        <div id="{{ asis_formset.prefix }}-formset">
+                            {% for f in asis_formset.forms %}
+                            <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+                              {{ f.id }}
+                                <div class="row">
+                                    <div class="col-md-2 mb-2">{{ f.compania.label_tag }} {{ f.compania|add_class:'form-control' }}</div>
+                                    <div class="col-md-2 mb-2">{{ f.unidad.label_tag }} {{ f.unidad|add_class:'form-control' }}</div>
+                                    <div class="col-md-2 mb-2">{{ f.hr63.label_tag }} {{ f.hr63|add_class:'form-control' }}</div>
+                                    <div class="col-md-2 mb-2">{{ f.hr69.label_tag }} {{ f.hr69|add_class:'form-control' }}</div>
+                                    <div class="col-md-2 mb-2">{{ f.hr610.label_tag }} {{ f.hr610|add_class:'form-control' }}</div>
+                                </div>
+                                <div class="text-right mt-2">
+                                    {% if f.instance.pk %} {{ f.DELETE }} <label>Eliminar</label> {% endif %}
+                                    <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- ====== DETI) ====== -->
+                    <div class="card card-info mt-3">
+                      <div class="card-header" style="background:#a58312; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem;">
+                        <h3 class="card-title">USO EXCLUSIVO DEL DET (D.I.I.)</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <label for="{{ deti_form.investigado_por.id_for_label }}">Investigado por:</label>
+                                {{ deti_form.investigado_por|add_class:'form-control' }}
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <label for="{{ deti_form.fecha.id_for_label }}">Fecha:</label>
+                                {{ deti_form.fecha|add_class:'form-control' }}
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <label for="{{ deti_form.hora_llegada_primer_carro.id_for_label }}">Hora Llegada Primer Carro:</label>
+                                {{ deti_form.hora_llegada_primer_carro|add_class:'form-control' }}
+                            </div>
+                        </div>
+
+                        <div class="row mt-2">
+                            <div class="col-md-3 mb-2">
+                                <label for="{{ deti_form.hora_inicio.id_for_label }}">Hora Inicio:</label>
+                                {{ deti_form.hora_inicio|add_class:'form-control' }}
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <label for="{{ deti_form.hora_final.id_for_label }}">Hora Final:</label>
+                                {{ deti_form.hora_final|add_class:'form-control' }}
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <label for="{{ deti_form.a_cargo_de.id_for_label }}">A Cargo De:</label>
+                                {{ deti_form.a_cargo_de|add_class:'form-control' }}
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <div class="row mt-2">
+                            <div class="col-md-6 mb-2">
+                                <label for="{{ deti_form.nombre_oficial.id_for_label }}">SI NO ASISTE 1-8 INDICAR NOMBRE DEL OFICIAL O
+                                                                                          VOLUNTARIO QUE REALIZO LA INVESTIGACION
+                                :</label>
+                                {{ deti_form.nombre_oficial|add_class:'form-control' }}
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <label for="{{ deti_form.causa.id_for_label }}">Causa:</label>
+                                {{ deti_form.causa|add_class:'form-control' }}
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <h5>Material de Apoyo a la Investigación</h5>
+                        <div class="form-check">{{ deti_form.fotografias }} <label class="form-check-label">Fotografías</label></div>
+                        <div class="form-check">{{ deti_form.muestras }} <label class="form-check-label">Muestras</label></div>
+                        <div class="form-check">{{ deti_form.videos }} <label class="form-check-label">Video(s)</label></div>
+                        <div class="form-check">{{ deti_form.otros }} <label class="form-check-label">Otros</label></div>
+
+                        <div class="mt-2">
+                            <label for="{{ deti_form.especificar.id_for_label }}">Especificar:</label>
+                            {{ deti_form.especificar|add_class:'form-control' }}
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- ====== Oficial/Voluntario a cargo ====== -->
+                <div class="card card-info mt-3">
+                    <div class="card-header"
+                         style="background:#1C5CD4; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem;">
+                        <h3 class="card-title">Oficial o Voluntario a Cargo</h3>
+                    </div>
+                    <div class="card-body">
+                        {{ oficial_form.as_p }}
+                    </div>
+                </div>
+
+                <!-- ====== Estadística ====== -->
+                <div class="card card-secondary mt-3">
+                  <div class="card-header">
+                        <h3 class="card-title">Tomo Estadísticas</h3>
+                    </div>
+                    <div class="card-body">
+                        {{ estadistica_form.as_p }}
+                    </div>
+                </div>
+
+
+                <!-- ====== Resumen de acto ====== -->
+                <div class="card card-info mt-3">
+                    <div class="card-header"
+                         style="background:#1C5CD4; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem;">
+                        <h3 class="card-title">Resumen del Acto</h3>
+                    </div>
+                    <div class="card-body">
+                        {{ servicio_form.resumen|add_class:"form-control" }}
+                    </div>
+                </div>
+
+                                <!-- ====== Constancia Voluntarios Lesionados ====== -->
+                <div class="card card-secondary mt-3">
+                    <div class="card-header d-flex align-items-center"
+                        style="padding-left: 1.25rem; padding-right: calc(1.25rem + 1rem);">
+                        <h3 class="card-title">Constancia de Voluntario(s) Lesionado(s)</h3>
+                        <!-- Botón azul -->
+                        <button type="button" class="btn btn-sm text-white ml-auto" id="add-vol" data-prefix="{{ vol_formset.prefix }}" style="background:#1C5CD4; border-color:#1C5CD4;">Agregar</button>
+                    </div>
+                    <div class="card-body">
+                        {{ vol_formset.management_form }}
+                        <div id="{{ vol_formset.prefix }}-formset">
+                            {% for f in vol_formset.forms %}
+                            <div class="formset-item border rounded p-3 mb-2 shadow-sm bg-light">
+                              {{ f.id }}
+                                <div class="row">
+                                    <div class="col-md-4 mb-2">{{ f.nombre.label_tag }} {{ f.nombre|add_class:'form-control' }}</div>
+                                    <div class="col-md-4 mb-2">{{ f.compania.label_tag }} {{ f.compania|add_class:'form-control' }}</div>
+                                    <div class="col-md-4 mb-2">{{ f.numero_registro.label_tag }} {{ f.numero_registro|add_class:'form-control' }}</div>
+                                </div>
+                                <div class="text-right mt-2">
+                                    {% if f.instance.pk %} {{ f.DELETE }} <label>Eliminar</label> {% endif %}
+                                    <button type="button" class="btn btn-sm btn-danger btn-remove"><i class="fas fa-trash"></i> Eliminar fila</button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+
+                                <!-- ====== Constancia Policial / Administrativa ====== -->
+                <div class="card card-info mt-3">
+                    <div class="card-header"
+                         style="background:#1C5CD4; color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem;">
+                        <h3 class="card-title">Constancia Policial / Administrativa</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                {{ cp_form.comisaria.label_tag }}
+                                {{ cp_form.comisaria|add_class:'form-control' }}
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                {{ cp_form.libro_numero.label_tag }}
+                                {{ cp_form.libro_numero|add_class:'form-control' }}
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                {{ cp_form.hoja_numero.label_tag }}
+                                {{ cp_form.hoja_numero|add_class:'form-control' }}
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-12 mb-2">
+                                {{ cp_form.parrafo.label_tag }}
+                                {{ cp_form.parrafo|add_class:'form-control' }}
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-6 mb-2">
+                                {{ cp_form.constancia_dejada_por.label_tag }}
+                                {{ cp_form.constancia_dejada_por|add_class:'form-control' }}
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                {{ cp_form.cargo.label_tag }}
+                                {{ cp_form.cargo|add_class:'form-control' }}
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-4 mb-2">
+                                {{ cp_form.fecha.label_tag }}
+                                {{ cp_form.fecha|add_class:'form-control' }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                 <!-- ====== informe terminado ====== -->
+                    <div class="card card-secondary mt-3">
+                      <div class="card-header">
+                        <h3 class="card-title">¿Informe finalizado?</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check">
+                              {{ servicio_form.informe_terminado|add_class:"form-check-input" }}
+                              <label class="form-check-label" for="{{ servicio_form.informe_terminado.id_for_label }}">
+                               Marcar si el informe está finalizado
+                                </label>
+                    </div>
+                </div>
+
+
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+
+
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary btn-flat">
+                <i class="fas fa-save"></i> Guardar
+            </button>
+            <a href="{{ list_url }}" class="btn btn-danger btn-flat">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </div>
+    </div>
+</form>
+
+<script>
+(function () {
+  function addForm(prefix) {
+    const totalId = 'id_' + prefix + '-TOTAL_FORMS';
+    const contId  = prefix + '-formset';
+
+    const totalFormsInput = document.getElementById(totalId);
+    const container = document.getElementById(contId);
+    if (!totalFormsInput || !container) {
+      alert('Falta configuración del formset ' + prefix);
+      return;
+    }
+
+    const formCount = parseInt(totalFormsInput.value || '0', 10);
+    const firstForm = container.querySelector('.formset-item');
+    if (!firstForm) {
+      alert('No hay formulario base para clonar en ' + prefix);
+      return;
+    }
+
+    const newForm = firstForm.cloneNode(true);
+
+    // Limpiar y reasignar índices
+    newForm.querySelectorAll('input, select, textarea').forEach(function (el) {
+      if (!el.name) return;
+
+      // Reemplazo de índice en name/id/for
+      el.name = el.name.replace(/-(\d+)-/g, '-' + formCount + '-');
+      if (el.id) el.id = el.id.replace(/_(\d+)_/g, '_' + formCount + '_')
+                              .replace(/-(\d+)-/g, '-' + formCount + '-');
+
+      // Valores limpios
+      if (el.tagName === 'INPUT') {
+        if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
+        else el.value = '';
+      } else if (el.tagName === 'SELECT') {
+        el.selectedIndex = 0;
+      } else if (el.tagName === 'TEXTAREA') {
+        el.value = '';
+      }
+    });
+
+    // Reasignar labels
+    newForm.querySelectorAll('label').forEach(function (lab) {
+      if (lab.htmlFor) {
+        lab.htmlFor = lab.htmlFor.replace(/_(\d+)_/g, '_' + formCount + '_')
+                                 .replace(/-(\d+)-/g, '-' + formCount + '-');
+      }
+    });
+
+    // Asegura DELETE desmarcado y pk vacío
+    const del = newForm.querySelector('input[name$="-DELETE"]');
+    if (del) del.checked = false;
+    const pk  = newForm.querySelector('input[name$="-id"]');
+    if (pk) pk.value = '';
+
+    container.appendChild(newForm);
+    totalFormsInput.value = formCount + 1;
+  }
+
+  function clearFormItem(item) {
+    item.style.display = '';
+    item.querySelectorAll('input, select, textarea').forEach(function (el) {
+      if (!el.name) return;
+      if (el.tagName === 'INPUT') {
+        if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
+        else el.value = '';
+      } else if (el.tagName === 'SELECT') {
+        el.selectedIndex = 0;
+      } else if (el.tagName === 'TEXTAREA') {
+        el.value = '';
+      }
+    });
+    const del = item.querySelector('input[name$="-DELETE"]');
+    if (del) del.checked = false;
+    const pk  = item.querySelector('input[name$="-id"]');
+    if (pk) pk.value = '';
+  }
+
+  function renumerar(container, prefix) {
+    // Solo cuentan los visibles
+    const items = Array.from(container.querySelectorAll('.formset-item'))
+      .filter(el => el.style.display !== 'none');
+
+    items.forEach((el, idx) => {
+      el.querySelectorAll('input, select, textarea, label').forEach(function (node) {
+        if (node.name) node.name = node.name.replace(/-(\d+)-/g, '-' + idx + '-');
+        if (node.id)   node.id   = node.id.replace(/_(\d+)_/g, '_' + idx + '_')
+                                          .replace(/-(\d+)-/g, '-' + idx + '-');
+        if (node.htmlFor) node.htmlFor = node.htmlFor.replace(/_(\d+)_/g, '_' + idx + '_')
+                                                     .replace(/-(\d+)-/g, '-' + idx + '-');
+      });
+    });
+
+    const totalEl = document.getElementById('id_' + prefix + '-TOTAL_FORMS');
+    if (totalEl) totalEl.value = items.length;
+  }
+
+  // Botones Agregar
+  ['vehinc','les','mat','afec','con','seg','asis','vol'].forEach(function (slug) {
+    const btn = document.getElementById('add-' + slug);
+    if (!btn) return;
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      addForm(this.dataset.prefix);
+    });
+  });
+
+  // Eliminar con protección de última fila
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('.btn-remove');
+    if (!btn) return;
+    e.preventDefault();
+
+    const item = btn.closest('.formset-item');
+    if (!item) return;
+
+    const container = item.parentElement;
+    const visibleItems = Array.from(container.querySelectorAll('.formset-item'))
+      .filter(el => el.style.display !== 'none');
+
+    const containerId = container.id || '';
+    const suffix = '-formset';
+    const prefix = containerId.endsWith(suffix) ? containerId.slice(0, -suffix.length) : null;
+
+    const delInput = item.querySelector('input[name$="-DELETE"]');
+    const idInput  = item.querySelector('input[name$="-id"]');
+
+    // Si es la única visible
+    if (visibleItems.length === 1) {
+      if (idInput && idInput.value) {
+        alert('No puedes eliminar la última fila. Agrega otra primero.');
+        return;
+      } else {
+        clearFormItem(item);
+        return;
+      }
+    }
+
+    // Guardada → marcar DELETE y ocultar
+    if (delInput && idInput && idInput.value) {
+      delInput.checked = true;
+      item.style.display = 'none';
+      return;
+    }
+
+    // Nueva → eliminar y renumerar
+    item.remove();
+    if (prefix) renumerar(container, prefix);
+  });
+})();
+</script>
+
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends 'home.html' %}
+
+{% block body %}
+<div class="wrapper">
+  {% include 'vtc/header.html' %}
+  {% include 'vtc/sidebar.html' %}
+
+  <!-- ===== CSS: layout existente ===== -->
+  <style>
+    .equal-row > [class*="col-"] { display: flex; }
+    .equal-row .info-box { flex: 1 1 auto; }
+    .info-box .info-box-number { line-height: 1; }
+    .info-box .info-box-text { line-height: 1.2; }
+  </style>
+
+  <!-- ===== CSS: botones grandes RESPONSIVE ===== -->
+  <style>
+    :root{
+      --azul:#18324d;
+      --azul-texto:#24354a;
+    }
+    .cta-wrap{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:clamp(16px,2vw,28px);
+      margin:clamp(24px,5vw,56px) 0 24px;
+      padding-inline:clamp(12px,3vw,24px); /* respiración lateral en móviles */
+    }
+    .cta-title{
+      font-weight:700;
+      font-size:clamp(1.1rem, 2.5vw, 1.6rem);
+      color:var(--azul-texto);
+      text-align:center;
+      line-height:1.25;
+    }
+    /* Grid fluido: 1 ó 2 columnas según ancho */
+    .cta-buttons{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap:clamp(14px,2.5vw,36px);
+      width:min(960px, 100%);
+      margin-top:6px;
+    }
+    .report-btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:100%;
+      height:clamp(84px,10vw,110px);
+      padding:clamp(16px,2.8vw,28px) clamp(18px,3.2vw,34px);
+      border-radius:clamp(18px,2.2vw,32px);
+      background:var(--azul);
+      color:#fff!important;
+      font-weight:800;
+      letter-spacing:.4px;
+      text-transform:uppercase;
+      text-align:center;
+      text-decoration:none!important;
+      box-shadow:0 8px 18px rgba(0,0,0,.15);
+      transition:transform .12s ease, box-shadow .12s ease, opacity .2s ease;
+      line-height:1.15;
+    }
+    .report-btn:hover{ transform:translateY(-2px); box-shadow:0 12px 24px rgba(0,0,0,.18); opacity:.95; }
+    .report-btn:active{ transform:translateY(0); }
+    .report-btn:focus{ outline:2px solid #fff; outline-offset:3px; }
+
+    /* Breadcrumbs y títulos: evitar desbordes en pantallas angostas */
+    .content-header .row{ row-gap:10px; }
+    .breadcrumb{ flex-wrap:wrap; gap:6px; }
+
+    /* Reducir animaciones para personas con sensibilidad al movimiento */
+    @media (prefers-reduced-motion: reduce){
+      .report-btn{ transition:none; }
+    }
+  </style>
+
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col-sm-6">
+            <h1 class="m-0 text-dark" style="font-size:clamp(1.1rem,2.4vw,1.6rem)">Nuevo Informe</h1>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+              <li class="breadcrumb-item"><a href="{% url 'erp:dashboard' %}">Inicio</a></li>
+              {% if list_url and entity %}
+              <li class="breadcrumb-item"><a href="{{ list_url }}">{{ entity }}</a></li>
+              {% endif %}
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="container-fluid">
+
+        {% block content %}
+        <div class="cta-wrap">
+          <h2 class="cta-title">Seleccione el Informe a Rellenar</h2>
+
+          <div class="cta-buttons">
+            <a href="{% url 'erp:informe_incendio_create' %}" class="report-btn">
+              Informe de Servicio
+            </a>
+
+            <a href="{% url 'erp:informe_rescate_create' %}" class="report-btn">
+              Informe de Servicio de Rescate
+            </a>
+          </div>
+        </div>
+        {% endblock %}
+
+      </div>
+    </div>
+  </div>
+
+  {% include 'footer.html' %}
+</div>
+
+<!-- (Opcional) Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{% block javascript %}{% endblock %}
+
+<!-- Mensajes -->
+<script>
+{% if messages %}
+  var html = '<p>';
+  {% for message in messages %} html += '{{ message }}<br>'; {% endfor %}
+  html += '</p>';
+  Swal.fire({ title: 'Error!', html: html, icon: 'error' });
+{% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% load static %}
+<aside class="main-sidebar sidebar-dark-blue elevation-4">
+  <style id="sidebar-tune">
+    /* === Paleta (igual al primer código) === */
+    :root{
+      --brand:#18324d;          /* azul principal */
+      --brand-contrast:#ffffff; /* texto sobre azul */
+    }
+
+    /* Fondo del sidebar + texto claro */
+    .sidebar-dark-blue{ background: var(--brand) !important; }
+    .main-sidebar *{ color: var(--brand-contrast) !important; }
+
+    /* === Brand del primer código === */
+    .main-sidebar .brand-link{
+      background:#fff !important;
+      color:#0f1530 !important;
+      display:flex !important;
+      align-items:center; justify-content:center; gap:6px;
+      padding:8px 8px; width:100%; height:85px !important; box-sizing:border-box;
+      box-shadow:0 1px 0 rgba(255,255,255,.06),0 2px 6px rgba(0,0,0,.12);
+    }
+    .main-sidebar .brand-link *{ color:#0f1530 !important; }
+
+    .main-sidebar .brand-link .brand-image,
+    #sidebar-logo{
+      float:none !important; display:block !important;
+      height:65px !important; max-height:none !important; width:auto !important;
+      object-fit:contain !important; background:transparent !important;
+      border-radius:0 !important; box-shadow:none !important; margin:0 10px !important;
+    }
+
+    .main-sidebar .brand-link .brand-text{
+      display:block; text-align:center; font-weight:400; line-height:1.05;
+      white-space:normal; max-width:calc(100% - 50px);
+      overflow:hidden; text-overflow:ellipsis;
+      font-size:.98rem; margin-left:-1px;
+    }
+
+
+  </style>
+
+  <!-- Brand (del primer código) -->
+  <a href="{% url 'erp:dashboard' %}" class="brand-link">
+    <img id="sidebar-logo" src="{% static 'img/logo.png' %}" alt="Logo" class="brand-image">
+    <span class="brand-text">Cuerpo de Bomberos Coquimbo</span>
+  </a>
+
+  <!-- Navegación: estilos por defecto de AdminLTE; menú completo -->
+  <div class="sidebar">
+    <nav class="mt-2">
+      <ul class="nav nav-pills nav-sidebar flex-column"
+          data-widget="treeview" role="menu" data-accordion="false">
+
+        <li class="nav-header">Módulos</li>
+
+        <li class="nav-item">
+          <a href="{% url 'erp:dashboard' %}" class="nav-link">
+            <i class="nav-icon fas fa-tachometer-alt"></i><p>Inicio</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a href="{% url 'erp:eleccioninformes' %}" class="nav-link">
+            <i class="nav-icon fas fa-file-alt"></i><p>Nuevo informe</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a href="{% url 'erp:informesborrador_list' %}" class="nav-link">
+            <i class="nav-icon far fa-file"></i><p>Informes en borrador</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a href="{% url 'erp:informes_list' %}" class="nav-link">
+            <i class="nav-icon fas fa-history"></i><p>Historial de informes</p>
+          </a>
+        </li>
+
+        <li class="nav-item"><hr class="my-2"></li>
+
+        {% if perms.auth.view_user %}
+        <li class="nav-item">
+          <a href="{% url 'user:user_list' %}" class="nav-link">
+            <i class="nav-icon fas fa-user-friends"></i><p>Usuarios</p>
+          </a>
+        </li>
+        {% endif %}
+
+        <li class="nav-item">
+          <a href="{% url 'erp:compania_list' %}" class="nav-link">
+            <i class="nav-icon fas fa-building"></i><p>Compañías</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a href="{% url 'erp:clavesactos_list' %}" class="nav-link">
+            <i class="nav-icon fas fa-book"></i><p>Claves Actos</p>
+          </a>
+        </li>
+
+        <li class="nav-item"><hr class="my-2"></li>
+
+        <li class="nav-item">
+          <a href="{% url 'logout' %}" class="nav-link">
+            <i class="nav-icon fas fa-power-off"></i><p>Cerrar sesión</p>
+          </a>
+        </li>
+
+      </ul>
+    </nav>
+  </div>
+</aside>
